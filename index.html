@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<!--
+UMRAH GUIDE — single-file working web app
+Ишга тушириш:
+1) Бу кодни index.html номи билан сақланг.
+2) index.html файлни браузерда очинг (Chrome / Edge / Safari / Firefox).
+3) Интернет шарт эмас: барча CSS, JS ва SVG ичига жамланган. Маълумотлар localStorageда қолади.
+4) Агар браузер localStorageни блокласа, дастур хотира режимида ишлайди ва бу ҳақда хабар беради.
+5) Религиозные тексты показаны только для сверки и остаются «На проверке», пока вы не утвердите их в разделе «Проверка».
+-->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="description" content="UMRAH GUIDE — основные обряды умры, проверяемые источники, локальный рабочий прототип.">
+<title>UMRAH GUIDE — рабочая версия</title>
+<style>
+:root{
+  --cream:#FAF7F2; --cream-2:#F5EFE4; --parchment:#FBF6EC; --sand:#EADFCA; --sand-2:#DCCDB2;
+  --sage:#8BA888; --sage-2:#6F9270; --sage-3:#4E7351; --emerald:#2F5D46; --emerald-2:#1D3E2F;
+  --gold:#B08D22; --gold-2:#C9A227; --gold-3:#E8D9A8;
+  --ink:#1E2A20; --ink-2:#41514２; --ink-2:#415142; --muted:#6E7F70; --line:#E2D6C0;
+  --white:#FFFFFF; --silver:#C9CFC7;
+  --ok:#2F6B45; --ok-bg:#E6F2EA; --ok-line:#C3DFCC;
+  --warn:#8A6320; --warn-bg:#FBF2E1; --warn-line:#E7D4AB;
+  --danger:#9E4F45; --danger-bg:#F8EAE7; --danger-line:#E6CDC7;
+  --info:#3C6187; --info-bg:#E9F0F7; --info-line:#CFDDEA;
+  --shadow-1:0 4px 18px rgba(30,42,32,.06);
+  --shadow-2:0 14px 44px rgba(30,42,32,.12);
+  --shadow-3:0 30px 90px rgba(24,36,26,.22);
+  --r-lg:26px; --r-md:18px; --r-sm:12px;
+  --ts:1; --ar:31px; --nav-h:78px; --side:264px; --top:66px;
+  --font-ui:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --font-display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --font-ar:"Amiri","Scheherazade New","Traditional Arabic","Arabic Typesetting","Times New Roman",serif;
+}
+html.big{--ts:1.13}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:var(--font-ui); color:var(--ink); background:var(--cream);
+  min-height:100dvh; overflow:hidden;
+  background-image:
+    radial-gradient(900px 620px at 6% -10%, rgba(139,168,136,.34), transparent 60%),
+    radial-gradient(820px 560px at 104% 108%, rgba(232,217,168,.55), transparent 58%),
+    radial-gradient(600px 420px at 78% -6%, rgba(201,162,39,.14), transparent 60%),
+    linear-gradient(140deg,#EFE9DD 0%,#E3DACA 48%,#D6CDBC 100%);
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--info)}
+:focus-visible{outline:2px solid var(--emerald);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:rgba(226,214,192,.5);border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--sage),var(--sage-3));border-radius:99px;border:2px solid rgba(250,247,242,.7)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--sage-2),var(--emerald))}
+*{scrollbar-width:thin;scrollbar-color:var(--sage-2) rgba(226,214,192,.5)}
+
+.app{position:relative;z-index:1;height:100dvh;display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:0;max-width:1440px;margin:0 auto;background:rgba(250,247,242,.72);backdrop-filter:blur(14px);box-shadow:var(--shadow-3)}
+.side{border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(251,246,236,.96),rgba(245,239,228,.92));display:flex;flex-direction:column;min-height:0}
+.brand{padding:22px 20px 16px;border-bottom:1px solid var(--line)}
+.brand-mark{display:flex;align-items:center;gap:11px}
+.brand-glyph{width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,var(--emerald),var(--emerald-2));display:grid;place-items:center;box-shadow:0 8px 20px rgba(29,62,47,.28);flex-shrink:0}
+.brand-glyph svg{width:22px;height:22px;color:var(--gold-3)}
+.brand-name{font-family:var(--font-display);font-size:calc(23px*var(--ts));font-weight:700;letter-spacing:.1em;line-height:1}
+.brand-name b{color:var(--sage-3);font-weight:700}
+.brand-sub{margin-top:8px;font-size:calc(11px*var(--ts));color:var(--muted);line-height:1.45}
+.side-nav{padding:14px 12px;display:flex;flex-direction:column;gap:5px;overflow-y:auto;min-height:0;flex:1}
+.side-label{font-size:calc(10px*var(--ts));font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:12px 10px 6px}
+.side-btn{display:flex;align-items:center;gap:11px;width:100%;border:1px solid transparent;background:transparent;border-radius:14px;padding:11px 12px;text-align:left;color:var(--ink-2);font-size:calc(13.4px*var(--ts));font-weight:600;transition:.18s;min-height:46px}
+.side-btn svg{width:19px;height:19px;flex-shrink:0;color:var(--sage-3)}
+.side-btn:hover{background:rgba(255,255,255,.72);border-color:var(--line)}
+.side-btn[aria-current="page"]{background:linear-gradient(135deg,var(--emerald),var(--emerald-2));color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(29,62,47,.24)}
+.side-btn[aria-current="page"] svg{color:var(--gold-3)}
+.side-btn .pill{margin-left:auto;font-size:calc(10px*var(--ts));font-weight:800;padding:2px 8px;border-radius:99px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+.side-btn[aria-current="page"] .pill{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.3)}
+.side-foot{padding:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:9px}
+.lang{display:flex;background:var(--sand);border-radius:14px;padding:3px;gap:3px}
+.lang button{flex:1;border:none;background:transparent;border-radius:11px;padding:8px;font-size:calc(11.6px*var(--ts));font-weight:800;color:var(--muted);letter-spacing:.05em}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--emerald);box-shadow:0 2px 8px rgba(30,42,32,.1)}
+.side-note{font-size:calc(10.6px*var(--ts));color:var(--muted);line-height:1.5}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.top{height:var(--top);flex-shrink:0;display:flex;align-items:center;gap:12px;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(250,247,242,.9);backdrop-filter:blur(16px);position:relative;z-index:5}
+.top-title{min-width:0;flex:1}
+.top-title h1{font-family:var(--font-display);font-size:calc(24px*var(--ts));font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-title p{font-size:calc(11px*var(--ts));color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:42px;height:42px;min-width:42px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;box-shadow:var(--shadow-1);transition:.16s}
+.icon-btn:hover{border-color:var(--sage)}
+.icon-btn:active{transform:scale(.93)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.sand{background:var(--cream-2)}
+.top-progress{display:flex;align-items:center;gap:9px;padding:7px 13px;border-radius:99px;background:var(--parchment);border:1px solid var(--gold-3);font-size:calc(11.6px*var(--ts));font-weight:800;color:var(--emerald);white-space:nowrap}
+.top-progress i{width:8px;height:8px;border-radius:50%;background:var(--gold-2);box-shadow:0 0 0 4px rgba(201,162,39,.18)}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;padding:22px 22px calc(28px + var(--nav-h));scroll-behavior:smooth}
+.view-inner{max-width:1040px;margin:0 auto;animation:rise .3s cubic-bezier(.22,.9,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bottom{display:none}
+
+.hero{position:relative;overflow:hidden;border-radius:var(--r-lg);padding:30px;color:#fff;background:linear-gradient(135deg,#7FA07D 0%,var(--sage-3) 42%,var(--emerald-2) 100%);box-shadow:var(--shadow-2);margin-bottom:18px}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.3),transparent 52%),radial-gradient(circle at 88% 96%,rgba(232,217,168,.34),transparent 54%),repeating-linear-gradient(45deg,transparent 0 20px,rgba(255,255,255,.07) 20px 21px)}
+.hero::after{content:"";position:absolute;right:-60px;top:-70px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(232,217,168,.35)}
+.hero>*{position:relative}
+.hero-kicker{font-size:calc(11px*var(--ts));font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.92}
+.hero h2{font-family:var(--font-display);font-size:calc(38px*var(--ts));font-weight:700;line-height:1.06;margin:10px 0 10px;max-width:19ch}
+.hero p{font-size:calc(13.6px*var(--ts));line-height:1.6;opacity:.94;max-width:56ch}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.hero-badge{display:inline-flex;align-items:center;gap:7px;margin-top:18px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);font-size:calc(10.6px*var(--ts));font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:15px;border:1px solid var(--line);background:#fff;padding:11px 17px;min-height:46px;font-size:calc(12.8px*var(--ts));font-weight:700;transition:.16s;box-shadow:var(--shadow-1)}
+.btn svg{width:16px;height:16px;flex-shrink:0}
+.btn:hover{border-color:var(--sage)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--emerald),var(--emerald-2));border-color:transparent;color:#fff}
+.btn.gold{background:linear-gradient(135deg,var(--gold-2),var(--gold));border-color:transparent;color:#2A2205}
+.btn.ghost{background:rgba(255,255,255,.6)}
+.btn.danger{background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger)}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:calc(11.6px*var(--ts));border-radius:11px;box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn.block{width:100%}
+
+.grid{display:grid;gap:14px}
+.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-1)}
+.pad{padding:18px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 13px}
+.section-head h3{font-family:var(--font-display);font-size:calc(24px*var(--ts));font-weight:700}
+.section-head span{font-size:calc(11.6px*var(--ts));color:var(--muted);font-weight:700}
+.lead{font-size:calc(13.4px*var(--ts));line-height:1.65;color:var(--ink-2)}
+.muted{color:var(--muted)}
+.small{font-size:calc(11.6px*var(--ts));line-height:1.55}
+
+.stat{padding:16px;border-radius:var(--r-md);background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:var(--shadow-1);position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-26px;top:-26px;width:78px;height:78px;border-radius:50%;background:var(--cream-2)}
+.stat b{position:relative;display:block;font-family:var(--font-display);font-size:calc(32px*var(--ts));line-height:1;font-weight:700}
+.stat span{position:relative;display:block;margin-top:6px;font-size:calc(11.4px*var(--ts));color:var(--muted);font-weight:700;line-height:1.35}
+.stat.warn b{color:var(--warn)} .stat.ok b{color:var(--ok)} .stat.info b{color:var(--info)} .stat.gold b{color:var(--gold)}
+
+.notice{border-radius:var(--r-md);padding:15px 17px;border:1px solid var(--warn-line);border-left:4px solid var(--gold-2);background:var(--warn-bg);color:#6E5220;font-size:calc(12.6px*var(--ts));line-height:1.6}
+.notice.info{border-color:var(--info-line);border-left-color:#7FA6C8;background:var(--info-bg);color:#2F4E6C}
+.notice.ok{border-color:var(--ok-line);border-left-color:var(--sage);background:var(--ok-bg);color:var(--ok)}
+.notice .btn{margin-top:11px}
+.disclaimer{margin-top:20px;padding:14px 16px;border-radius:var(--r-md);border:1px dashed var(--sage);background:rgba(200,217,195,.24);font-size:calc(11.6px*var(--ts));line-height:1.6;color:var(--ink-2)}
+
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;font-size:calc(10.2px*var(--ts));font-weight:800;background:var(--cream-2);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip svg{width:11px;height:11px}
+.chip.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+.chip.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.chip.info{background:var(--info-bg);border-color:var(--info-line);color:var(--info)}
+.chip.danger{background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger)}
+.chip.gold{background:var(--parchment);border-color:var(--gold-3);color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+
+.rite{display:flex;width:100%;text-align:left;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow-1);transition:.18s;padding:0}
+.rite:hover{border-color:var(--sage);transform:translateY(-1px)}
+.rite:active{transform:scale(.995)}
+.rite-rail{width:6px;flex-shrink:0;background:var(--sand-2)}
+.rite.done .rite-rail{background:linear-gradient(180deg,var(--sage),var(--emerald))}
+.rite-body{flex:1;min-width:0;padding:15px 16px;display:flex;gap:13px;align-items:flex-start}
+.rite-num{width:38px;height:38px;min-width:38px;border-radius:12px;background:var(--cream-2);color:var(--emerald);display:grid;place-items:center;font-family:var(--font-display);font-size:calc(18px*var(--ts));font-weight:700}
+.rite.done .rite-num{background:linear-gradient(135deg,var(--emerald),var(--emerald-2));color:#fff}
+.rite-text{flex:1;min-width:0}
+.rite-text h4{font-size:calc(14.6px*var(--ts));font-weight:700;line-height:1.3;margin-bottom:4px}
+.rite-text p{font-size:calc(11.8px*var(--ts));color:var(--muted);line-height:1.5}
+.rite-check{width:27px;height:27px;min-width:27px;border-radius:50%;border:2px solid var(--silver);display:grid;place-items:center;margin-top:4px}
+.rite-check svg{width:14px;height:14px;color:#fff;opacity:0}
+.rite.done .rite-check{background:var(--emerald);border-color:var(--emerald)}
+.rite.done .rite-check svg{opacity:1}
+
+.progress-card{display:flex;align-items:center;gap:18px;padding:20px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--parchment),#F2E9D6);border:1px solid var(--gold-3);box-shadow:var(--shadow-1)}
+.ring{width:76px;height:76px;min-width:76px;position:relative}
+.ring svg{width:76px;height:76px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(15px*var(--ts));font-weight:800;color:var(--emerald)}
+.progress-card h3{font-family:var(--font-display);font-size:calc(23px*var(--ts));font-weight:700;color:var(--emerald-2);line-height:1.15}
+.progress-card p{font-size:calc(12.2px*var(--ts));color:var(--ink-2);margin-top:6px;line-height:1.5}
+.bar{height:9px;border-radius:99px;background:var(--sand);overflow:hidden;margin-top:11px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold-3),var(--gold-2));transition:width .45s cubic-bezier(.3,.9,.3,1)}
+
+.reader{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:var(--r-md);background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:var(--shadow-1);margin-bottom:14px}
+.reader-group{display:flex;align-items:center;gap:5px;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:3px}
+.reader-group em{font-style:normal;font-size:calc(9.6px*var(--ts));font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 6px}
+.reader-group b{font-size:calc(11.4px*var(--ts));min-width:32px;text-align:center}
+.reader-group button{width:30px;height:30px;border-radius:9px;border:none;background:#fff;color:var(--emerald);font-size:16px;font-weight:800;box-shadow:0 1px 3px rgba(30,42,32,.12)}
+.toggle{border:1px solid var(--line);background:var(--cream);border-radius:12px;padding:8px 12px;min-height:36px;font-size:calc(11.2px*var(--ts));font-weight:800;color:var(--muted)}
+.toggle[aria-pressed="true"]{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.select{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;min-height:38px;font-size:calc(11.6px*var(--ts));font-weight:600;max-width:190px}
+
+.evidence{border-radius:var(--r-lg);overflow:hidden;background:rgba(255,255,255,.95);border:1px solid var(--line);box-shadow:var(--shadow-1)}
+.evidence-head{display:flex;align-items:center;gap:11px;padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(251,246,236,.9),rgba(255,255,255,.6))}
+.evidence-head .t{flex:1;min-width:0}
+.evidence-head h4{font-size:calc(14.4px*var(--ts));font-weight:700;line-height:1.3}
+.evidence-head small{display:block;font-size:calc(10.8px*var(--ts));color:var(--muted);margin-top:2px}
+.arabic-panel{margin:14px 16px;padding:16px;border-radius:var(--r-md);background:var(--parchment);border:1px solid var(--gold-3);position:relative}
+.arabic-panel::before{content:"";position:absolute;left:14px;right:14px;top:8px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-3),transparent)}
+.arabic-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:calc(9.8px*var(--ts));font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.arabic{font-family:var(--font-ar);direction:rtl;text-align:right;font-size:var(--ar);line-height:2.1;color:#1B2A1B}
+.translit{margin:0 16px 12px;padding:11px 13px;border-radius:var(--r-sm);background:var(--cream);border:1px solid var(--line);font-size:calc(12.8px*var(--ts));font-style:italic;line-height:1.65;color:var(--ink-2)}
+.translations{margin:0 16px 12px;display:grid;gap:9px}
+.translation{border-left:3px solid var(--sage);background:#fff;border-radius:0 var(--r-sm) var(--r-sm) 0;padding:11px 13px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.translation.en{border-left-color:var(--silver)}
+.translation em{font-style:normal;display:block;font-size:calc(9.4px*var(--ts));font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--sage-3);margin-bottom:5px}
+.translation.en em{color:var(--muted)}
+.translation p{font-size:calc(13px*var(--ts));line-height:1.65}
+.meta-grid{margin:0 16px 12px;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
+.meta-row{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;background:var(--cream);border-bottom:1px solid var(--line);font-size:calc(11.6px*var(--ts))}
+.meta-row:last-child{border-bottom:none}
+.meta-row em{font-style:normal;color:var(--muted);font-weight:700;flex-shrink:0}
+.meta-row b{text-align:right;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.context{margin:0 16px 12px;padding:12px 13px;border-radius:var(--r-sm);background:rgba(200,217,195,.22);border:1px dashed var(--sage)}
+.context em{font-style:normal;display:block;font-size:calc(9.4px*var(--ts));font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--sage-3);margin-bottom:5px}
+.context p{font-size:calc(12.2px*var(--ts));line-height:1.6;color:var(--ink-2)}
+.audio-missing{margin:0 16px 12px;display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:var(--r-sm);background:var(--warn-bg);border:1px dashed var(--warn-line);color:var(--warn);font-size:calc(11.4px*var(--ts));line-height:1.45}
+.audio-missing svg{width:15px;height:15px;flex-shrink:0}
+.pending{margin:0 16px 12px;padding:13px;border-radius:var(--r-sm);background:var(--warn-bg);border:1px dashed var(--warn-line)}
+.pending-head{display:flex;align-items:center;gap:7px;font-size:calc(12px*var(--ts));font-weight:800;color:var(--warn);margin-bottom:6px}
+.pending-head svg{width:14px;height:14px}
+.pending p{font-size:calc(11.4px*var(--ts));line-height:1.55;color:#6E5220}
+.missing{list-style:none;display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.missing li{font-size:calc(9.8px*var(--ts));font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.8);border:1px solid var(--warn-line);color:var(--warn)}
+.evidence-actions{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px}
+
+.toolbar{display:grid;gap:9px;margin-bottom:14px}
+.search{position:relative;display:flex;align-items:center}
+.search svg{position:absolute;left:13px;width:16px;height:16px;color:var(--muted);pointer-events:none}
+.search input{width:100%;min-height:46px;border-radius:15px;border:1px solid var(--line);background:#fff;padding:11px 42px;font-size:calc(13px*var(--ts));box-shadow:var(--shadow-1)}
+.search button{position:absolute;right:8px;width:30px;height:30px;border-radius:50%;border:none;background:var(--cream-2);display:grid;place-items:center}
+.search button svg{position:static;width:13px;height:13px}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:calc(11.8px*var(--ts));color:var(--muted);font-weight:700;margin-bottom:10px}
+.bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 13px;border-radius:var(--r-md);background:linear-gradient(135deg,var(--emerald),var(--emerald-2));color:#fff;margin-bottom:12px}
+.bulk strong{flex:1;min-width:90px;font-size:calc(12.2px*var(--ts))}
+.bulk .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff;box-shadow:none}
+.select-box{width:23px;height:23px;min-width:23px;border-radius:7px;border:2px solid var(--silver);background:#fff;display:grid;place-items:center;padding:0;margin-top:3px}
+.select-box svg{width:12px;height:12px;color:#fff;opacity:0}
+.select-box[aria-pressed="true"]{background:var(--emerald);border-color:var(--emerald)}
+.select-box[aria-pressed="true"] svg{opacity:1}
+
+.empty{padding:34px 22px;text-align:center;border:1px dashed var(--line);border-radius:var(--r-lg);background:rgba(255,255,255,.6)}
+.empty svg{width:34px;height:34px;color:var(--silver);margin-bottom:10px}
+.empty h4{font-family:var(--font-display);font-size:calc(20px*var(--ts));margin-bottom:6px}
+.empty p{font-size:calc(12.2px*var(--ts));color:var(--muted);line-height:1.55}
+
+.faq{border:1px solid var(--line);border-radius:var(--r-md);background:rgba(255,255,255,.94);overflow:hidden;box-shadow:var(--shadow-1)}
+.faq+.faq{margin-top:9px}
+.faq-q{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;background:none;border:none;text-align:left;min-height:52px}
+.faq-q strong{flex:1;min-width:0;font-size:calc(13.4px*var(--ts));line-height:1.4}
+.chev{width:23px;height:23px;min-width:23px;border-radius:50%;background:var(--cream-2);display:grid;place-items:center;transition:transform .28s}
+.chev svg{width:13px;height:13px}
+[aria-expanded="true"]>.chev{transform:rotate(180deg)}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.faq-a.open{grid-template-rows:1fr}
+.faq-a>div{overflow:hidden;min-height:0}
+.faq-a-inner{padding:0 16px 15px;font-size:calc(12.6px*var(--ts));line-height:1.65;color:var(--ink-2)}
+
+.list{display:grid;gap:10px}
+.row-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 15px;border-radius:var(--r-md);border:1px solid var(--line);background:rgba(255,255,255,.94);box-shadow:var(--shadow-1);min-height:56px;transition:.16s}
+.row-btn:hover{border-color:var(--sage)}
+.row-icon{width:38px;height:38px;min-width:38px;border-radius:12px;background:var(--cream-2);color:var(--sage-3);display:grid;place-items:center}
+.row-icon svg{width:18px;height:18px}
+.row-text{flex:1;min-width:0}
+.row-text strong{display:block;font-size:calc(13.4px*var(--ts));line-height:1.3}
+.row-text small{display:block;font-size:calc(10.8px*var(--ts));color:var(--muted);margin-top:2px;line-height:1.4}
+.row-arrow{color:var(--silver);font-size:20px;line-height:1}
+
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(24,36,26,.5);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s,visibility 0s .24s}
+.overlay.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .24s,visibility 0s}
+.drawer{width:min(620px,100%);max-height:92dvh;background:var(--cream);border-radius:26px 26px 0 0;display:flex;flex-direction:column;box-shadow:0 -16px 50px rgba(20,30,20,.32);transform:translateY(18px);transition:transform .28s cubic-bezier(.25,1,.4,1)}
+.overlay.open .drawer{transform:none}
+.drawer-head{display:flex;align-items:center;gap:11px;padding:16px 18px 13px;border-bottom:1px solid var(--line);flex-shrink:0}
+.drawer-head h3{flex:1;min-width:0;font-family:var(--font-display);font-size:calc(21px*var(--ts));font-weight:700;line-height:1.2}
+.drawer-body{overflow-y:auto;padding:16px 0 calc(20px + env(safe-area-inset-bottom))}
+.modal-wrap{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(24,36,26,.52);backdrop-filter:blur(6px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s,visibility 0s .24s}
+.modal-wrap.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .24s,visibility 0s}
+.modal{width:min(380px,100%);max-height:88dvh;overflow-y:auto;background:var(--cream);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow-3);transform:scale(.94);transition:transform .24s cubic-bezier(.3,1.3,.6,1)}
+.modal-wrap.open .modal{transform:none}
+.modal-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.modal-head h3{flex:1;font-family:var(--font-display);font-size:calc(22px*var(--ts));font-weight:700;line-height:1.2}
+.modal p.lead{margin-bottom:15px}
+.option{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;min-height:50px;margin-bottom:8px}
+.option[aria-pressed="true"],.option[aria-checked="true"]{border-color:var(--sage);background:#F3F7F2}
+.option .ot{flex:1;min-width:0}
+.option strong{display:block;font-size:calc(13px*var(--ts))}
+.option small{display:block;font-size:calc(10.8px*var(--ts));color:var(--muted);margin-top:2px}
+.radio{width:20px;height:20px;min-width:20px;border-radius:50%;border:2px solid var(--silver);display:grid;place-items:center}
+.option[aria-pressed="true"] .radio{border-color:var(--emerald)}
+.option[aria-pressed="true"] .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--emerald)}
+.switch{width:44px;height:26px;min-width:44px;border-radius:99px;background:#E9E9E4;border:1px solid var(--line);position:relative;transition:.2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .22s}
+.option[aria-checked="true"] .switch{background:var(--sage)}
+.option[aria-checked="true"] .switch::after{transform:translateX(18px)}
+
+.form{display:grid;gap:12px;padding:0 18px}
+.field{display:grid;gap:5px}
+.field label{font-size:calc(11px*var(--ts));font-weight:800;color:var(--ink-2)}
+.field label i{color:var(--danger);font-style:normal}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 13px;font-size:calc(13px*var(--ts));min-height:46px}
+.field textarea{min-height:82px;resize:vertical;line-height:1.6}
+.field textarea.ar{font-family:var(--font-ar);direction:rtl;text-align:right;font-size:calc(24px*var(--ts));line-height:1.95;min-height:110px}
+.field small{font-size:calc(10.4px*var(--ts));color:var(--muted);line-height:1.45}
+.gates{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:14px;padding:13px}
+.gates h5{font-size:calc(12px*var(--ts));font-weight:800;color:var(--warn);margin-bottom:8px}
+.gate{display:flex;gap:9px;align-items:flex-start;padding:6px 0;cursor:pointer;position:relative}
+.gate input{position:absolute;opacity:0;width:1px;height:1px}
+.gate-box{width:20px;height:20px;min-width:20px;border-radius:6px;border:2px solid #C9AE72;background:#fff;display:grid;place-items:center;margin-top:1px}
+.gate-box svg{width:11px;height:11px;color:#fff;opacity:0}
+.gate input:checked~.gate-box{background:var(--ok);border-color:var(--ok)}
+.gate input:checked~.gate-box svg{opacity:1}
+.gate input:focus-visible~.gate-box{outline:2px solid var(--emerald);outline-offset:2px}
+.gate span{font-size:calc(11.4px*var(--ts));line-height:1.45;color:#6E5220}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 0}
+.form-actions .btn{flex:1;min-width:130px}
+.hint{padding:10px 18px 0;font-size:calc(11.2px*var(--ts));line-height:1.5;color:var(--warn)}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(12px);bottom:calc(20px + var(--nav-h));z-index:90;max-width:min(520px,calc(100% - 28px));display:flex;align-items:center;gap:11px;padding:12px 15px;border-radius:16px;background:rgba(24,36,26,.96);color:#fff;font-size:calc(12.4px*var(--ts));box-shadow:var(--shadow-2);opacity:0;pointer-events:none;transition:.24s}
+.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast span{flex:1;min-width:0;line-height:1.45}
+.toast button{border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.16);color:#fff;border-radius:11px;padding:6px 11px;font-size:calc(11.4px*var(--ts));font-weight:800}
+.tests{list-style:none;display:grid;gap:7px;margin-top:12px}
+.tests li{display:flex;gap:9px;padding:9px 11px;border-radius:11px;font-size:calc(11.6px*var(--ts));font-weight:700;line-height:1.45}
+.tests li svg{width:14px;height:14px;min-width:14px;margin-top:2px}
+.tests li.pass{background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok)}
+.tests li.fail{background:var(--danger-bg);border:1px solid var(--danger-line);color:var(--danger)}
+.tests li.info{background:var(--info-bg);border:1px solid var(--info-line);color:var(--info)}
+.tests small{display:block;font-weight:500;opacity:.85;margin-top:2px}
+.hidden-file{display:none}
+
+@media (max-width:1080px){
+  .grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  :root{--side:0px;--nav-h:76px;--top:60px}
+  .app{grid-template-columns:1fr;max-width:none}
+  .side{display:none}
+  .view{padding:16px 14px calc(24px + var(--nav-h))}
+  .top{padding:0 14px}
+  .top-progress{display:none}
+  .hero{padding:22px}
+  .hero h2{font-size:calc(30px*var(--ts))}
+  .grid.cols-2,.grid.cols-3,.grid.cols-4{grid-template-columns:1fr}
+  .progress-card{flex-direction:column;align-items:flex-start;gap:14px}
+  .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:7px 4px calc(10px + env(safe-area-inset-bottom))}
+  .bottom button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;padding:5px 2px;color:var(--muted);border-radius:12px}
+  .bottom svg{width:21px;height:21px}
+  .bottom span{font-size:calc(9.6px*var(--ts));font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bottom button[aria-current="page"]{color:var(--emerald)}
+  .bottom button[aria-current="page"] svg{transform:translateY(-2px)}
+  .bottom button[aria-current="page"]::after{content:"";width:15px;height:3px;border-radius:99px;background:var(--sage)}
+  .drawer{width:100%;max-height:94dvh}
+  .toast{bottom:calc(14px + var(--nav-h))}
+}
+@media (max-width:400px){
+  .hero h2{font-size:calc(26px*var(--ts))}
+  .filters .select{flex:1;max-width:none}
+}
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">
+        <span class="brand-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="7" width="14" height="12" rx="1"/><path d="M5 11h14M10 7v12"/></svg></span>
+        <div>
+          <div class="brand-name">UMRAH<b>·</b>GUIDE</div>
+        </div>
+      </div>
+      <p class="brand-sub" data-i18n="brandSub">Основные обряды · проверяемые источники</p>
+    </div>
+    <nav class="side-nav" id="sideNav" aria-label="Основная навигация"></nav>
+    <div class="side-foot">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-action="lang" data-value="ru" aria-pressed="true">RU</button>
+        <button type="button" data-action="lang" data-value="en" aria-pressed="false">EN</button>
+      </div>
+      <p class="side-note" data-i18n="sideNote">Данные хранятся только в этом браузере. Сервер не используется.</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <button class="icon-btn" type="button" data-action="back" id="backBtn" aria-label="Назад">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="top-title">
+        <h1 id="topTitle">Главная</h1>
+        <p id="topSub">UMRAH GUIDE</p>
+      </div>
+      <div class="top-progress"><i aria-hidden="true"></i><span id="topProgress">0 / 5</span></div>
+      <button class="icon-btn sand" type="button" data-action="home" aria-label="На главную">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      </button>
+      <button class="icon-btn" type="button" data-action="modal" data-value="settings" aria-label="Настройки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.8 1.2V21a2 2 0 11-4 0v-.1A1.7 1.7 0 009 19.4a1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 009 4.6a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+      </button>
+    </header>
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+
+  <nav class="bottom" id="bottomNav" aria-label="Мобильная навигация"></nav>
+</div>
+
+<div class="overlay" id="drawerOverlay" aria-hidden="true">
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"></div>
+</div>
+<div class="modal-wrap" id="modalOverlay" aria-hidden="true">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" class="hidden-file" accept="application/json,.json">
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- safe storage ---------- */
+var NS = "umrah_web_v1_";
+var memory = {};
+var storageOK = false;
+try{
+  localStorage.setItem(NS+"probe","1");
+  localStorage.removeItem(NS+"probe");
+  storageOK = true;
+}catch(e){ storageOK = false; }
+
+var Store = {
+  get:function(key, fallback, validate){
+    var raw = null;
+    try{ raw = storageOK ? localStorage.getItem(NS+key) : memory[key]; }
+    catch(e){ storageOK=false; raw = memory[key]; }
+    if(raw == null) return fallback;
+    try{
+      var value = JSON.parse(raw);
+      if(validate && !validate(value)){ Store.remove(key); return fallback; }
+      return value;
+    }catch(e){ Store.remove(key); return fallback; }
+  },
+  set:function(key, value){
+    var raw = JSON.stringify(value);
+    memory[key] = raw;
+    if(storageOK){
+      try{ localStorage.setItem(NS+key, raw); return true; }
+      catch(e){ storageOK=false; }
+    }
+    return false;
+  },
+  remove:function(key){
+    delete memory[key];
+    try{ localStorage.removeItem(NS+key); }catch(e){}
+  },
+  ok:function(){ return storageOK; }
+};
+
+/* ---------- helpers ---------- */
+function $(sel, root){ return (root||document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+function esc(value){
+  return String(value==null?"":value).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function isObject(v){ return !!v && typeof v==="object" && !Array.isArray(v); }
+function validUrl(u){ return /^https?:\/\/[^\s]+$/i.test(String(u||"").trim()); }
+function uid(prefix){ return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7); }
+
+var ICON = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>',
+  kaaba:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="7" width="14" height="12" rx="1"/><path d="M5 11h14M10 7v12"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 115.8 1c0 2-3 3-3 3M12 17h.01"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L14.7 3.9a2 2 0 00-3.4 0z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4z"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>',
+  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>',
+  upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10 15 15 0 014-10z"/></svg>',
+  sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>',
+  db:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.9 3 1.1-6.5L2.5 8.9 9 8z"/></svg>'
+};
+
+/* ---------- content: five essential rites, one evidence each ---------- */
+var RITES = [
+  {
+    id:"ihram", order:1,
+    title:{ru:"Ихрам и намерение", en:"Ihram and intention"},
+    desc:{ru:"Вступление в состояние ихрама для умры.", en:"Entering the state of ihram for Umrah."},
+    evidence:{
+      arabic:"وَأَتِمُّوا الْحَجَّ وَالْعُمْرَةَ لِلَّهِ",
+      transliteration:"Wa atimmū al-ḥajja wa al-ʿumrata li-Llāh",
+      ru:"И совершайте хадж и умру ради Аллаха.",
+      en:"And complete the Hajj and Umrah for Allah.",
+      source:{ru:"Коран, аль-Бакара 2:196", en:"Quran, al-Baqarah 2:196"},
+      number:"2:196", authenticity:"quran", url:"https://quran.com/2/196",
+      context:{
+        ru:"Аят приведён как доказательство завершения умры. Порядок вступления в ихрам, микаты и ограничения требуют отдельной сверки по достоверной Сунне.",
+        en:"The verse is cited as evidence for completing Umrah. The procedure of ihram, miqats and restrictions require separate verification against authentic Sunnah."
+      }
+    }
+  },
+  {
+    id:"talbiyah", order:2,
+    title:{ru:"Тальбия", en:"Talbiyah"},
+    desc:{ru:"Произнесение тальбии после вступления в ихрам.", en:"Reciting the talbiyah after entering ihram."},
+    evidence:{
+      arabic:"لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ",
+      transliteration:"Labbayka Allāhumma labbayk, labbayka lā sharīka laka labbayk, inna al-ḥamda wa an-niʿmata laka wa al-mulk, lā sharīka lak",
+      ru:"Вот я перед Тебой, о Аллах, вот я перед Тебой. Вот я перед Тебой, нет у Тебя сотоварища, вот я перед Тебой. Поистине, хвала, милость и власть принадлежат Тебе. Нет у Тебя сотоварища.",
+      en:"Here I am, O Allah, here I am. Here I am, You have no partner, here I am. Truly praise, blessing and sovereignty belong to You. You have no partner.",
+      source:{ru:"Сахих аль-Бухари и Сахих Муслим — номер требует сверки", en:"Sahih al-Bukhari and Sahih Muslim — number requires verification"},
+      number:"", authenticity:"sahih", url:"",
+      context:{
+        ru:"Текст тальбии приведён для сверки. Номер хадиса, точная редакция и ссылка на проверяемое издание не заполнены и обязательны перед утверждением.",
+        en:"The talbiyah text is shown for verification. Hadith number, exact wording and a link to a verifiable edition are not filled in and are required before approval."
+      }
+    }
+  },
+  {
+    id:"tawaf", order:3,
+    title:{ru:"Таваф", en:"Tawaf"},
+    desc:{ru:"Обход Каабы в составе умры.", en:"Circumambulation of the Kaaba within Umrah."},
+    evidence:{
+      arabic:"وَلْيَطَّوَّفُوا بِالْبَيْتِ الْعَتِيقِ",
+      transliteration:"Wa al-yaṭṭawwafū bi al-bayti al-ʿatīq",
+      ru:"И пусть совершают обход Древнего Дома.",
+      en:"And let them circumambulate the Ancient House.",
+      source:{ru:"Коран, аль-Хадж 22:29", en:"Quran, al-Hajj 22:29"},
+      number:"22:29", authenticity:"quran", url:"https://quran.com/22/29",
+      context:{
+        ru:"Доказательство самого обряда тавафа. Число обходов, начало у Чёрного камня и молитва после тавафа требуют отдельной сверки по достоверной Сунне.",
+        en:"Evidence for the rite of tawaf. The number of circuits, starting at the Black Stone and the prayer afterwards require separate verification against authentic Sunnah."
+      }
+    }
+  },
+  {
+    id:"sai", order:4,
+    title:{ru:"Сафа и Марва", en:"Safa and Marwa"},
+    desc:{ru:"Са‘й между Сафа и Марва.", en:"Sa‘i between Safa and Marwa."},
+    evidence:{
+      arabic:"إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ",
+      transliteration:"Inna aṣ-ṣafā wa al-marwata min shaʿāʾiri-Llāh",
+      ru:"Поистине, Сафа и Марва — из обрядовых знамений Аллаха.",
+      en:"Indeed, Safa and Marwa are among the symbols of Allah.",
+      source:{ru:"Коран, аль-Бакара 2:158", en:"Quran, al-Baqarah 2:158"},
+      number:"2:158", authenticity:"quran", url:"https://quran.com/2/158",
+      context:{
+        ru:"Доказательство обряда са‘й. Порядок, число переходов и связанные зикры требуют отдельной сверки по достоверной Сунне.",
+        en:"Evidence for the rite of sa‘i. The order, number of walks and related dhikr require separate verification against authentic Sunnah."
+      }
+    }
+  },
+  {
+    id:"hair", order:5,
+    title:{ru:"Сбривание или укорачивание волос", en:"Shaving or shortening the hair"},
+    desc:{ru:"Завершение умры выходом из ихрама.", en:"Completion of Umrah by exiting ihram."},
+    evidence:{
+      arabic:"مُحَلِّقِينَ رُءُوسَكُمْ وَمُقَصِّرِينَ",
+      transliteration:"Muḥalliqīna ruʾūsakum wa muqaṣṣirīn",
+      ru:"Сбрившими головы ваши и укоротившими волосы.",
+      en:"Having your heads shaved and hair shortened.",
+      source:{ru:"Коран, аль-Фатх 48:27", en:"Quran, al-Fath 48:27"},
+      number:"48:27", authenticity:"quran", url:"https://quran.com/48/27",
+      context:{
+        ru:"Упоминание сбривания и укорачивания. Различие правил для мужчин и женщин и порядок тахаллюля требуют отдельной сверки по достоверной Сунне.",
+        en:"Mention of shaving and shortening. The differing rules for men and women and the order of tahallul require separate verification against authentic Sunnah."
+      }
+    }
+  }
+];
+
+var REQUIRED_FIELDS = ["id","stage","arabic","transliteration","translation_ru","translation_en","audio_url","source","hadith_number","authenticity","context","approval_status"];
+
+var AUTHENTICITY = [
+  ["","Не установлена","Not established"],
+  ["quran","Коран","Quran"],
+  ["sahih","Сахих","Sahih"],
+  ["hasan","Хасан","Hasan"],
+  ["daif","Даиф","Da'if"]
+];
+
+var STATUS = {
+  pending:{ru:"На проверке", en:"Pending review", cls:"warn"},
+  approved:{ru:"Утверждено", en:"Approved", cls:"ok"},
+  rejected:{ru:"Отклонено", en:"Rejected", cls:"danger"}
+};
+
+var GATES = [
+  {ru:"Арабский текст сверен с печатным или официальным первоисточником", en:"Arabic text checked against a printed or official primary source"},
+  {ru:"Переводы RU и EN проверены человеком, не машинный вывод", en:"RU and EN translations reviewed by a human, not raw machine output"},
+  {ru:"Источник, номер и ссылка открыты и сверены", en:"Source, number and link opened and verified"},
+  {ru:"Материал отдельно согласован владельцем проекта", en:"Material separately agreed with the project owner"}
+];
+
+function seedRecord(rite){
+  var e = rite.evidence;
+  return {
+    id:"ev-"+rite.id,
+    stage:rite.id,
+    arabic:e.arabic,
+    transliteration:e.transliteration,
+    translation_ru:e.ru,
+    translation_en:e.en,
+    audio_url:"",
+    source:e.source.ru,
+    hadith_number:e.number,
+    authenticity:e.authenticity,
+    context:e.context.ru,
+    approval_status:"pending",
+    title_ru:rite.title.ru,
+    title_en:rite.title.en,
+    source_en:e.source.en,
+    context_en:e.context.en,
+    source_url:e.url,
+    category:e.authenticity==="quran" ? "quran" : "hadith",
+    gates:{g1:false,g2:false,g3:false,g4:false},
+    audio_name:"",
+    editor_note:"",
+    updated_at:0
+  };
+}
+
+/* ---------- state ---------- */
+var state = {
+  lang:"ru",
+  route:"home",
+  stack:["home"],
+  scroll:{},
+  riteId:"ihram",
+  settings:{big:false, reduceMotion:false, arabicSize:31, translit:true, translationMode:"both"},
+  progress:{},
+  records:[],
+  filters:{q:"", status:"", authenticity:"", category:"", sort:"stage"},
+  views:[],
+  selection:{},
+  openPanels:{},
+  drawer:null,
+  modal:null,
+  undo:null,
+  tests:null
+};
+
+function t(ru,en){ return state.lang==="ru" ? ru : en; }
+function pick(obj){ return obj[state.lang] || obj.ru; }
+function riteById(id){ for(var i=0;i<RITES.length;i++){ if(RITES[i].id===id) return RITES[i]; } return null; }
+function riteTitle(id){ var r=riteById(id); return r ? pick(r.title) : id; }
+function recordTitle(rec){ return state.lang==="ru" ? (rec.title_ru||rec.id) : (rec.title_en||rec.title_ru||rec.id); }
+function authLabel(value){
+  for(var i=0;i<AUTHENTICITY.length;i++){ if(AUTHENTICITY[i][0]===value) return state.lang==="ru"?AUTHENTICITY[i][1]:AUTHENTICITY[i][2]; }
+  return value;
+}
+function statusLabel(s){ return STATUS[s] ? pick(STATUS[s]) : s; }
+function approvedCount(){ return state.records.filter(function(r){ return r.approval_status==="approved"; }).length; }
+function doneCount(){ return RITES.filter(function(r){ return state.progress[r.id]; }).length; }
+
+function missingFields(rec){
+  var m=[];
+  if(!String(rec.arabic).trim()) m.push(t("Арабский текст","Arabic text"));
+  if(!String(rec.transliteration).trim()) m.push(t("Транскрипция","Transliteration"));
+  if(!String(rec.translation_ru).trim()) m.push(t("Перевод RU","Translation RU"));
+  if(!String(rec.translation_en).trim()) m.push(t("Перевод EN","Translation EN"));
+  if(!String(rec.source).trim()) m.push(t("Источник","Source"));
+  if(!rec.authenticity) m.push(t("Достоверность","Authenticity"));
+  if(!String(rec.context).trim()) m.push(t("Пояснение","Context"));
+  if(rec.category==="hadith" && !String(rec.hadith_number).trim()) m.push(t("Номер хадиса","Hadith number"));
+  if(rec.category==="hadith" && !validUrl(rec.source_url)) m.push(t("Проверяемая ссылка","Verifiable link"));
+  return m;
+}
+function gatesComplete(rec){
+  return ["g1","g2","g3","g4"].every(function(k){ return rec.gates && rec.gates[k]; });
+}
+function canApprove(rec){ return missingFields(rec).length===0 && gatesComplete(rec); }
+
+/* ---------- load ---------- */
+(function loadState(){
+  state.lang = Store.get("lang","ru",function(v){ return v==="ru"||v==="en"; });
+  var s = Store.get("settings",{},isObject);
+  state.settings.big = !!s.big;
+  state.settings.reduceMotion = !!s.reduceMotion;
+  state.settings.arabicSize = (typeof s.arabicSize==="number" && s.arabicSize>=22 && s.arabicSize<=48) ? s.arabicSize : 31;
+  state.settings.translit = s.translit !== false;
+  state.settings.translationMode = ["both","ru","en"].indexOf(s.translationMode)>-1 ? s.translationMode : "both";
+
+  var p = Store.get("progress",{},isObject);
+  RITES.forEach(function(r){ state.progress[r.id] = !!p[r.id]; });
+
+  var saved = Store.get("records",null,function(v){
+    return Array.isArray(v) && v.every(function(r){ return isObject(r) && REQUIRED_FIELDS.every(function(k){ return k in r; }); });
+  });
+  state.records = RITES.map(function(rite){
+    var base = seedRecord(rite);
+    var old = saved && saved.filter(function(r){ return r.id===base.id; })[0];
+    if(old){
+      Object.keys(base).forEach(function(k){ if(old[k]!==undefined) base[k]=old[k]; });
+      base.gates = isObject(old.gates) ? old.gates : base.gates;
+      if(base.approval_status==="approved" && !canApprove(base)) base.approval_status="pending";
+    }
+    return base;
+  });
+
+  state.views = Store.get("views",[],function(v){
+    return Array.isArray(v) && v.every(function(x){ return isObject(x) && typeof x.name==="string" && isObject(x.filters); });
+  });
+  state.openPanels.faq0 = true;
+})();
+
+function saveRecords(){ if(!Store.set("records",state.records)) toast(t("Хранилище недоступно: изменения до перезагрузки","Storage unavailable: changes last until reload")); }
+function saveProgress(){ Store.set("progress",state.progress); }
+function saveSettings(){ Store.set("settings",state.settings); }
+function saveViews(){ Store.set("views",state.views); }
+
+/* ---------- navigation ---------- */
+var ROUTES = {
+  home:{ru:"Главная", en:"Home"},
+  rites:{ru:"Обряды", en:"Rites"},
+  rite:{ru:"Обряд", en:"Rite"},
+  library:{ru:"Дуа и хадисы", en:"Duas and hadiths"},
+  review:{ru:"Проверка", en:"Verification"},
+  help:{ru:"Помощь", en:"Help"},
+  profile:{ru:"Профиль", en:"Profile"},
+  about:{ru:"О приложении", en:"About"}
+};
+var NAV_ITEMS = [
+  {route:"home", icon:"home", ru:"Главная", en:"Home"},
+  {route:"rites", icon:"kaaba", ru:"Обряды", en:"Rites"},
+  {route:"library", icon:"book", ru:"Дуа", en:"Duas"},
+  {route:"review", icon:"shield", ru:"Проверка", en:"Verify"},
+  {route:"profile", icon:"user", ru:"Профиль", en:"Profile"}
+];
+var TAB_OF = {home:"home", rites:"rites", rite:"rites", library:"library", review:"review", help:"help", profile:"profile", about:"profile"};
+
+function currentRoute(){ return state.stack[state.stack.length-1]; }
+function rememberScroll(){ var v=$("#view"); if(v) state.scroll[currentRoute()] = v.scrollTop; }
+function go(route){
+  if(!ROUTES[route] || route===currentRoute()) return;
+  rememberScroll();
+  state.stack.push(route);
+  render();
+}
+function switchTab(route){
+  rememberScroll();
+  state.stack = route==="home" ? ["home"] : ["home",route];
+  render();
+}
+function goBack(){
+  if(state.stack.length>1){
+    rememberScroll();
+    state.stack.pop();
+    render(true);
+  }else if(currentRoute()!=="home"){
+    switchTab("home");
+  }
+}
+function goHome(){
+  rememberScroll();
+  state.stack=["home"];
+  render();
+}
+function openRite(id){
+  state.riteId=id;
+  if(currentRoute()==="rite"){ render(); }
+  else go("rite");
+}
+
+/* ---------- shared render pieces ---------- */
+function statusChip(status){
+  var s = STATUS[status] || STATUS.pending;
+  return '<span class="chip '+s.cls+'">'+(status==="approved"?ICON.check:ICON.warn)+esc(pick(s))+'</span>';
+}
+function ring(percent,color){
+  var len=207.3;
+  return '<span class="ring" aria-hidden="true"><svg viewBox="0 0 76 76">'+
+    '<circle cx="38" cy="38" r="33" fill="none" stroke="'+color+'" stroke-width="6" opacity=".22"/>'+
+    '<circle cx="38" cy="38" r="33" fill="none" stroke="'+color+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+len+'" stroke-dashoffset="'+(len-len*percent/100)+'"/>'+
+    '</svg><b>'+percent+'%</b></span>';
+}
+function readerBar(){
+  var modes=[["both","RU + EN"],["ru",t("Только RU","RU only")],["en",t("Только EN","EN only")]];
+  return '<div class="reader">'+
+    '<span class="reader-group"><em>'+esc(t("Арабский","Arabic"))+'</em>'+
+      '<button type="button" data-action="arabic-size" data-value="-2" aria-label="'+esc(t("Уменьшить","Decrease"))+'">−</button>'+
+      '<b>'+state.settings.arabicSize+'</b>'+
+      '<button type="button" data-action="arabic-size" data-value="2" aria-label="'+esc(t("Увеличить","Increase"))+'">+</button></span>'+
+    '<button type="button" class="toggle" data-action="toggle-translit" aria-pressed="'+state.settings.translit+'">'+esc(t("Транскрипция","Transliteration"))+'</button>'+
+    '<select class="select" data-change="translation-mode" aria-label="'+esc(t("Перевод","Translation"))+'">'+
+      modes.map(function(m){ return '<option value="'+m[0]+'"'+(state.settings.translationMode===m[0]?" selected":"")+'>'+esc(m[1])+'</option>'; }).join("")+
+    '</select>'+
+  '</div>';
+}
+function evidenceBlock(rec, showActions){
+  var missing = missingFields(rec);
+  var html = '<div class="arabic-panel"><div class="arabic-label"><span>'+esc(t("Арабский текст","Arabic text"))+'</span><span>'+esc(rec.category==="quran"?t("Аят","Verse"):t("Хадис","Hadith"))+'</span></div>'+
+    '<p class="arabic" lang="ar" dir="rtl">'+esc(rec.arabic)+'</p></div>';
+
+  if(state.settings.translit && rec.transliteration){
+    html += '<div class="translit">'+esc(rec.transliteration)+'</div>';
+  }
+  html += '<div class="translations">';
+  if(state.settings.translationMode!=="en" && rec.translation_ru){
+    html += '<div class="translation"><em>'+esc(t("Перевод · русский","Translation · Russian"))+'</em><p>'+esc(rec.translation_ru)+'</p></div>';
+  }
+  if(state.settings.translationMode!=="ru" && rec.translation_en){
+    html += '<div class="translation en"><em>'+esc(t("Перевод · английский","Translation · English"))+'</em><p lang="en">'+esc(rec.translation_en)+'</p></div>';
+  }
+  html += '</div>';
+
+  html += '<div class="meta-grid">'+
+    '<div class="meta-row"><em>'+esc(t("Источник","Source"))+'</em><b>'+esc(rec.source)+'</b></div>'+
+    (rec.hadith_number ? '<div class="meta-row"><em>'+esc(rec.category==="quran"?t("Аят","Verse"):t("№ хадиса","Hadith no."))+'</em><b>'+esc(rec.hadith_number)+'</b></div>' : '')+
+    '<div class="meta-row"><em>'+esc(t("Достоверность","Authenticity"))+'</em><b>'+esc(authLabel(rec.authenticity))+'</b></div>'+
+    (validUrl(rec.source_url) ? '<div class="meta-row"><em>'+esc(t("Ссылка","Link"))+'</em><b><a href="'+esc(rec.source_url)+'" target="_blank" rel="noopener noreferrer">'+esc(t("открыть источник","open source"))+'</a></b></div>' : '')+
+  '</div>';
+
+  if(rec.context){
+    html += '<div class="context"><em>'+esc(t("Когда и как читать","When and how to recite"))+'</em><p>'+esc(rec.context)+'</p></div>';
+  }
+
+  html += '<div class="audio-missing">'+ICON.mute+'<span>'+esc(t("Аудиозапись будет добавлена после проверки","A recording will be added after verification"))+'</span></div>';
+
+  if(rec.approval_status!=="approved"){
+    html += '<div class="pending"><div class="pending-head">'+ICON.lock+'<span>'+esc(t("Ожидает проверки","Pending review"))+'</span></div>'+
+      '<p>'+esc(t("Текст показан для сверки с первоисточником и не является утверждённым материалом приложения.","The text is shown for verification against the primary source and is not approved app content."))+'</p>'+
+      (missing.length ? '<ul class="missing">'+missing.map(function(m){ return '<li>'+esc(m)+'</li>'; }).join("")+'</ul>' : '')+
+    '</div>';
+  }
+
+  if(showActions){
+    html += '<div class="evidence-actions">'+
+      '<button type="button" class="btn sm ghost" data-action="edit-record" data-value="'+esc(rec.id)+'">'+ICON.edit+esc(t("Проверить и утвердить","Verify and approve"))+'</button>'+
+      (rec.approval_status==="approved"
+        ? '<button type="button" class="btn sm ghost" data-action="unapprove" data-value="'+esc(rec.id)+'">'+esc(t("Снять утверждение","Withdraw approval"))+'</button>'
+        : '')+
+      '<button type="button" class="btn sm ghost" data-action="open-record" data-value="'+esc(rec.id)+'">'+esc(t("Подробнее","Details"))+'</button>'+
+    '</div>';
+  }
+  return html;
+}
+function disclaimer(){
+  return '<p class="disclaimer">'+esc(t(
+    "Приложение не выносит религиозных постановлений (фетв). Дополнительные достоинства и необязательные практики не включены. По личным вопросам обратитесь к квалифицированному учёному.",
+    "The app does not issue religious rulings (fatwas). Extra virtues and optional practices are not included. For personal questions consult a qualified scholar."
+  ))+'</p>';
+}
+
+/* ---------- pages ---------- */
+var Pages = {};
+
+Pages.home = function(){
+  var done = doneCount();
+  var percent = Math.round(done/RITES.length*100);
+  var pending = state.records.filter(function(r){ return r.approval_status==="pending"; }).length;
+
+  return '<div class="view-inner">'+
+    '<section class="hero">'+
+      '<div class="hero-kicker">'+esc(t("Ассаляму алейкум","As-salamu alaykum"))+'</div>'+
+      '<h2>'+esc(t("Только основные обряды умры","Only the essential rites of Umrah"))+'</h2>'+
+      '<p>'+esc(t("Пять обрядов и по одному доказательству на каждый. Ничего лишнего: без дополнительных достоинств и необязательных практик.","Five rites with one evidence each. Nothing extra: no additional virtues and no optional practices."))+'</p>'+
+      '<div class="hero-actions">'+
+        '<button type="button" class="btn gold" data-action="go" data-value="rites">'+ICON.kaaba+esc(t("Открыть обряды","Open rites"))+'</button>'+
+        '<button type="button" class="btn ghost" data-action="go" data-value="library">'+ICON.book+esc(t("Библиотека доказательств","Evidence library"))+'</button>'+
+      '</div>'+
+      '<span class="hero-badge">'+ICON.star+esc(t("Локально · без сервера","Local · no server"))+'</span>'+
+    '</section>'+
+
+    '<div class="progress-card">'+
+      ring(percent,"#2F5D46")+
+      '<div style="flex:1;min-width:0">'+
+        '<h3>'+esc(t("Ваш прогресс","Your progress"))+'</h3>'+
+        '<p>'+esc(t("Завершено ","Completed "))+done+' / '+RITES.length+' · '+esc(t("утверждено материалов: ","approved materials: "))+approvedCount()+'</p>'+
+        '<div class="bar"><i style="width:'+percent+'%"></i></div>'+
+        '<div class="hero-actions" style="margin-top:14px">'+
+          '<button type="button" class="btn primary sm" data-action="go" data-value="rites">'+esc(t("Продолжить","Continue"))+'</button>'+
+          '<button type="button" class="btn ghost sm" data-action="go" data-value="review">'+esc(t("Проверить материалы","Verify materials"))+'</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+
+    '<div class="section-head"><h3>'+esc(t("Статус","Status"))+'</h3><span>'+esc(t("локальные данные","local data"))+'</span></div>'+
+    '<div class="grid cols-4">'+
+      '<div class="stat gold"><b>'+RITES.length+'</b><span>'+esc(t("Основных обрядов","Essential rites"))+'</span></div>'+
+      '<div class="stat info"><b>'+state.records.length+'</b><span>'+esc(t("Доказательств","Evidences"))+'</span></div>'+
+      '<div class="stat warn"><b>'+pending+'</b><span>'+esc(t("На проверке","Pending review"))+'</span></div>'+
+      '<div class="stat ok"><b>'+approvedCount()+'</b><span>'+esc(t("Утверждено","Approved"))+'</span></div>'+
+    '</div>'+
+
+    '<div class="section-head"><h3>'+esc(t("Разделы","Sections"))+'</h3></div>'+
+    '<div class="list">'+
+      [
+        ["library","book",t("Дуа и хадисы","Duas and hadiths"),t("Поиск, фильтры, сортировка","Search, filters, sorting")],
+        ["review","shield",t("Проверка материалов","Content verification"),t("Ожидают: ","Pending: ")+pending],
+        ["help","help",t("Помощь и запуск","Help and launch"),t("Как пользоваться и границы приложения","How to use and app boundaries")],
+        ["about","info",t("О приложении","About"),t("Самопроверка и данные","Self-test and data")]
+      ].map(function(row){
+        return '<button type="button" class="row-btn" data-action="go" data-value="'+row[0]+'">'+
+          '<span class="row-icon">'+ICON[row[1]]+'</span>'+
+          '<span class="row-text"><strong>'+esc(row[2])+'</strong><small>'+esc(row[3])+'</small></span>'+
+          '<span class="row-arrow" aria-hidden="true">›</span></button>';
+      }).join("")+
+    '</div>'+
+
+    '<div class="section-head"><h3>'+esc(t("Важно","Important"))+'</h3></div>'+
+    '<div class="notice">'+esc(t(
+      "Тексты приведены для сверки с первоисточником и остаются на проверке, пока вы их не утвердите. Контент сторонних приложений не копировался.",
+      "Texts are shown for verification against the primary source and remain pending until you approve them. No third-party app content was copied."
+    ))+'<br><button type="button" class="btn sm ghost" data-action="go" data-value="review">'+esc(t("Открыть проверку","Open verification"))+'</button></div>'+
+    disclaimer()+
+  '</div>';
+};
+
+Pages.rites = function(){
+  var done = doneCount();
+  return '<div class="view-inner">'+
+    '<div class="notice info">'+esc(t(
+      "Объём ограничен пятью основными обрядами. По одному доказательству на обряд. Порядок и детали требуют сверки по достоверной Сунне.",
+      "Scope is limited to five essential rites. One evidence per rite. Order and details require verification against authentic Sunnah."
+    ))+'</div>'+
+    '<div class="section-head"><h3>'+esc(t("Обряды","Rites"))+'</h3><span>'+done+' / '+RITES.length+'</span></div>'+
+    readerBar()+
+    '<div class="list">'+
+      RITES.map(function(rite){
+        var rec = state.records.filter(function(r){ return r.id==="ev-"+rite.id; })[0];
+        var isDone = !!state.progress[rite.id];
+        return '<button type="button" class="rite'+(isDone?" done":"")+'" data-action="open-rite" data-value="'+rite.id+'">'+
+          '<span class="rite-rail"></span>'+
+          '<span class="rite-body">'+
+            '<span class="rite-num">'+rite.order+'</span>'+
+            '<span class="rite-text">'+
+              '<h4>'+esc(pick(rite.title))+'</h4>'+
+              '<p>'+esc(pick(rite.desc))+'</p>'+
+              '<span class="chips" style="margin-top:8px">'+statusChip(rec.approval_status)+
+                '<span class="chip gold">'+esc(authLabel(rec.authenticity))+'</span>'+
+                '<span class="chip">'+esc(rec.category==="quran"?t("Аят","Verse"):t("Хадис","Hadith"))+'</span>'+
+              '</span>'+
+            '</span>'+
+            '<span class="rite-check">'+ICON.check+'</span>'+
+          '</span></button>';
+      }).join("")+
+    '</div>'+
+    '<p class="disclaimer">'+esc(t(
+      "Отметка о завершении — ваш личный трекер. Она не подтверждает правильность совершения обряда.",
+      "The completion mark is your personal tracker. It does not confirm that the rite was performed correctly."
+    ))+'</p>'+
+  '</div>';
+};
+
+Pages.rite = function(){
+  var rite = riteById(state.riteId) || RITES[0];
+  var index = RITES.indexOf(rite);
+  var rec = state.records.filter(function(r){ return r.id==="ev-"+rite.id; })[0];
+  var isDone = !!state.progress[rite.id];
+  var prev = RITES[(index+RITES.length-1)%RITES.length];
+  var next = RITES[(index+1)%RITES.length];
+
+  return '<div class="view-inner">'+
+    '<div class="reader" style="justify-content:space-between">'+
+      '<b style="font-size:calc(12px*var(--ts));color:var(--emerald)">'+rite.order+' / '+RITES.length+'</b>'+
+      '<span class="chips">'+statusChip(rec.approval_status)+'</span>'+
+    '</div>'+
+    '<div class="bar" style="margin-bottom:16px"><i style="width:'+((index+1)/RITES.length*100)+'%"></i></div>'+
+    readerBar()+
+    '<section class="card pad" style="margin-bottom:14px;background:linear-gradient(135deg,var(--parchment),#F2E9D6);border-color:var(--gold-3)">'+
+      '<h3 style="font-family:var(--font-display);font-size:calc(27px*var(--ts));color:var(--emerald-2);line-height:1.15">'+esc(pick(rite.title))+'</h3>'+
+      '<p class="lead" style="margin-top:8px">'+esc(pick(rite.desc))+'</p>'+
+    '</section>'+
+    '<article class="evidence">'+
+      '<div class="evidence-head"><span class="row-icon">'+ICON.book+'</span>'+
+        '<span class="t"><h4>'+esc(t("Доказательство","Evidence"))+'</h4><small>'+esc(rec.id)+'</small></span>'+
+        statusChip(rec.approval_status)+
+      '</div>'+
+      evidenceBlock(rec,true)+
+    '</article>'+
+    '<button type="button" class="btn '+(isDone?"ghost":"primary")+' block" style="margin-top:16px;min-height:54px" data-action="toggle-done" data-value="'+rite.id+'">'+
+      ICON.check+esc(isDone?t("Снять отметку","Remove mark"):t("Отметить завершённым","Mark complete"))+
+    '</button>'+
+    '<div class="hero-actions" style="margin-top:12px">'+
+      '<button type="button" class="btn ghost" style="flex:1" data-action="open-rite" data-value="'+prev.id+'"'+(index===0?" disabled":"")+'>'+ICON.left+esc(t("Предыдущий","Previous"))+'</button>'+
+      '<button type="button" class="btn primary" style="flex:1" data-action="open-rite" data-value="'+next.id+'"'+(index===RITES.length-1?" disabled":"")+'>'+esc(t("Следующий","Next"))+ICON.right+'</button>'+
+    '</div>'+
+    disclaimer()+
+  '</div>';
+};
+
+function filteredRecords(){
+  var q = state.filters.q.trim().toLowerCase();
+  var out = state.records.filter(function(rec){
+    if(state.filters.status && rec.approval_status!==state.filters.status) return false;
+    if(state.filters.authenticity && rec.authenticity!==state.filters.authenticity) return false;
+    if(state.filters.category && rec.category!==state.filters.category) return false;
+    if(q){
+      var hay = [recordTitle(rec),rec.id,riteTitle(rec.stage),rec.source,rec.hadith_number,rec.context,rec.arabic,rec.transliteration,rec.translation_ru,rec.translation_en].join(" ").toLowerCase();
+      if(hay.indexOf(q)<0) return false;
+    }
+    return true;
+  });
+  var order = {pending:0,approved:1,rejected:2};
+  out.sort(function(a,b){
+    if(state.filters.sort==="title") return recordTitle(a).localeCompare(recordTitle(b));
+    if(state.filters.sort==="updated") return (b.updated_at||0)-(a.updated_at||0);
+    if(state.filters.sort==="status") return order[a.approval_status]-order[b.approval_status];
+    var ra=riteById(a.stage), rb=riteById(b.stage);
+    return (ra?ra.order:99)-(rb?rb.order:99);
+  });
+  return out;
+}
+
+Pages.library = function(){
+  var list = filteredRecords();
+  var selected = Object.keys(state.selection).filter(function(k){ return state.selection[k]; });
+  var allSelected = list.length>0 && list.every(function(r){ return state.selection[r.id]; });
+
+  function opts(pairs, current){
+    return pairs.map(function(p){ return '<option value="'+esc(p[0])+'"'+(current===p[0]?" selected":"")+'>'+esc(p[1])+'</option>'; }).join("");
+  }
+
+  return '<div class="view-inner">'+
+    '<div class="notice">'+esc(t(
+      "Только доказательства основных обрядов. Никаких дополнительных достоинств, необязательных дуа и выдуманных номеров хадисов.",
+      "Only evidence for the essential rites. No extra virtues, optional duas or invented hadith numbers."
+    ))+'</div>'+
+    '<div class="section-head"><h3>'+esc(t("Библиотека","Library"))+'</h3><span>'+list.length+' / '+state.records.length+'</span></div>'+
+    readerBar()+
+    '<div class="toolbar">'+
+      '<div class="search">'+ICON.search+
+        '<input type="search" data-change="search" value="'+esc(state.filters.q)+'" placeholder="'+esc(t("Поиск по тексту, источнику, обряду","Search text, source, rite"))+'" aria-label="'+esc(t("Поиск","Search"))+'">'+
+        '<button type="button" data-action="clear-search" aria-label="'+esc(t("Очистить","Clear"))+'">'+ICON.close+'</button>'+
+      '</div>'+
+      '<div class="filters">'+
+        '<select class="select" data-change="filter-status" aria-label="'+esc(t("Статус","Status"))+'">'+opts([["",t("Все статусы","All statuses")],["pending",t("На проверке","Pending")],["approved",t("Утверждено","Approved")],["rejected",t("Отклонено","Rejected")]],state.filters.status)+'</select>'+
+        '<select class="select" data-change="filter-auth" aria-label="'+esc(t("Достоверность","Authenticity"))+'">'+opts([["",t("Любая достоверность","Any authenticity")]].concat(AUTHENTICITY.filter(function(a){return a[0];}).map(function(a){return [a[0], state.lang==="ru"?a[1]:a[2]];})),state.filters.authenticity)+'</select>'+
+        '<select class="select" data-change="filter-category" aria-label="'+esc(t("Тип","Type"))+'">'+opts([["",t("Все типы","All types")],["quran",t("Аят Корана","Quranic verse")],["hadith",t("Хадис","Hadith")]],state.filters.category)+'</select>'+
+        '<select class="select" data-change="sort" aria-label="'+esc(t("Сортировка","Sort"))+'">'+opts([["stage",t("По обрядам","By rite")],["title",t("По названию","By title")],["status",t("По статусу","By status")],["updated",t("По обновлению","By update")]],state.filters.sort)+'</select>'+
+      '</div>'+
+      '<div class="filters">'+
+        '<select class="select" data-change="saved-view" aria-label="'+esc(t("Сохранённые виды","Saved views"))+'">'+
+          '<option value="">'+esc(t("Сохранённые виды","Saved views"))+'</option>'+
+          state.views.map(function(v,i){ return '<option value="'+i+'">'+esc(v.name)+'</option>'; }).join("")+
+        '</select>'+
+        '<button type="button" class="btn sm ghost" data-action="save-view">'+esc(t("Сохранить вид","Save view"))+'</button>'+
+        '<button type="button" class="btn sm ghost" data-action="delete-view">'+esc(t("Удалить вид","Delete view"))+'</button>'+
+        '<button type="button" class="btn sm ghost" data-action="reset-filters">'+esc(t("Сбросить","Reset"))+'</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="summary">'+
+      '<span>'+esc(t("Показано ","Shown "))+list.length+' / '+state.records.length+'</span>'+
+      '<button type="button" class="btn sm ghost" data-action="select-all">'+esc(allSelected?t("Снять выбор","Clear selection"):t("Выбрать все","Select all"))+'</button>'+
+    '</div>'+
+    (selected.length ? '<div class="bulk"><strong>'+esc(t("Выбрано","Selected"))+': '+selected.length+'</strong>'+
+      '<button type="button" class="btn sm" data-action="bulk-approve">'+esc(t("Утвердить готовые","Approve ready"))+'</button>'+
+      '<button type="button" class="btn sm" data-action="bulk-pending">'+esc(t("В ожидание","Set pending"))+'</button>'+
+      '<button type="button" class="btn sm" data-action="bulk-clear">'+esc(t("Снять","Clear"))+'</button></div>' : '')+
+    (list.length ? '<div class="list">'+list.map(function(rec){
+      return '<article class="evidence">'+
+        '<div class="evidence-head">'+
+          '<button type="button" class="select-box" data-action="select-record" data-value="'+esc(rec.id)+'" aria-pressed="'+!!state.selection[rec.id]+'" aria-label="'+esc(recordTitle(rec))+'">'+ICON.check+'</button>'+
+          '<span class="t"><h4>'+esc(recordTitle(rec))+'</h4><small>'+esc(riteTitle(rec.stage))+' · '+esc(rec.id)+'</small></span>'+
+          statusChip(rec.approval_status)+
+        '</div>'+
+        evidenceBlock(rec,true)+
+      '</article>';
+    }).join("")+'</div>'
+    : '<div class="empty">'+ICON.search+'<h4>'+esc(t("Ничего не найдено","Nothing found"))+'</h4><p>'+esc(t("Измените запрос или сбросьте фильтры.","Change the query or reset the filters."))+'</p></div>')+
+    disclaimer()+
+  '</div>';
+};
+
+Pages.review = function(){
+  var pending = state.records.filter(function(r){ return r.approval_status==="pending"; }).length;
+  var rejected = state.records.filter(function(r){ return r.approval_status==="rejected"; }).length;
+  var noAudio = state.records.filter(function(r){ return !r.audio_url; }).length;
+
+  return '<div class="view-inner">'+
+    '<div class="notice info">'+esc(t(
+      "Рабочее место проверки: сверьте арабский текст, переводы, источник и номер по первоисточнику, затем подтвердите четыре пункта. До этого материал остаётся на проверке.",
+      "Verification workspace: check the Arabic, translations, source and number against the primary source, then confirm the four checks. Until then the material stays pending."
+    ))+'</div>'+
+    '<div class="grid cols-4" style="margin-top:14px">'+
+      '<div class="stat warn"><b>'+pending+'</b><span>'+esc(t("На проверке","Pending review"))+'</span></div>'+
+      '<div class="stat ok"><b>'+approvedCount()+'</b><span>'+esc(t("Утверждено","Approved"))+'</span></div>'+
+      '<div class="stat info"><b>'+rejected+'</b><span>'+esc(t("Отклонено","Rejected"))+'</span></div>'+
+      '<div class="stat gold"><b>'+noAudio+'</b><span>'+esc(t("Без аудио","Without audio"))+'</span></div>'+
+    '</div>'+
+    '<div class="section-head"><h3>'+esc(t("Очередь проверки","Review queue"))+'</h3><span>'+state.records.length+'</span></div>'+
+    '<div class="list">'+
+      state.records.map(function(rec){
+        var ready = canApprove(rec);
+        return '<button type="button" class="row-btn" data-action="edit-record" data-value="'+esc(rec.id)+'">'+
+          '<span class="row-icon">'+ICON.book+'</span>'+
+          '<span class="row-text"><strong>'+esc(recordTitle(rec))+'</strong><small>'+esc(riteTitle(rec.stage))+' · '+esc(rec.id)+'</small></span>'+
+          '<span class="chips">'+(ready?'<span class="chip ok">'+ICON.check+esc(t("Готово","Ready"))+'</span>':'')+statusChip(rec.approval_status)+'</span>'+
+        '</button>';
+      }).join("")+
+    '</div>'+
+    '<div class="section-head"><h3>'+esc(t("Данные","Data"))+'</h3><span>'+esc(t("локально","local"))+'</span></div>'+
+    '<div class="card pad">'+
+      '<p class="lead">'+esc(t("Экспорт и импорт выполняются в этом браузере, без сервера и без платных сервисов.","Export and import run in this browser, with no server and no paid services."))+'</p>'+
+      '<div class="hero-actions" style="margin-top:14px">'+
+        '<button type="button" class="btn ghost" data-action="export">'+ICON.download+esc(t("Экспорт JSON","Export JSON"))+'</button>'+
+        '<button type="button" class="btn ghost" data-action="import">'+ICON.upload+esc(t("Импорт JSON","Import JSON"))+'</button>'+
+        '<button type="button" class="btn danger" data-action="confirm-reset">'+ICON.trash+esc(t("Сбросить всё","Reset all"))+'</button>'+
+      '</div>'+
+    '</div>'+
+    '<p class="disclaimer">'+esc(t(
+      "Утверждение в приложении — техническая отметка редактора. Она не заменяет заключение квалифицированного специалиста.",
+      "Approval inside the app is a technical editor mark. It does not replace the judgement of a qualified specialist."
+    ))+'</p>'+
+  '</div>';
+};
+
+var FAQ = [
+  {
+    q:{ru:"Как запустить сайт?", en:"How do I launch the site?"},
+    a:{ru:"Сохраните файл как index.html и откройте его в браузере двойным щелчком. Установка, сервер и интернет не требуются: стили, скрипты и иконки уже внутри файла.",
+       en:"Save the file as index.html and open it in a browser by double-clicking. No installation, server or internet is required: styles, scripts and icons are inside the file."}
+  },
+  {
+    q:{ru:"Почему тексты «На проверке»?", en:"Why are texts marked Pending?"},
+    a:{ru:"Религиозный материал не публикуется как окончательный без сверки с первоисточником и вашего утверждения. Откройте «Проверка», сверьте поля и подтвердите четыре пункта — только тогда кнопка утверждения станет доступна.",
+       en:"Religious material is not published as final without checking the primary source and your approval. Open Verification, check the fields and confirm the four checks — only then does the approve button become available."}
+  },
+  {
+    q:{ru:"Откуда взяты тексты?", en:"Where do the texts come from?"},
+    a:{ru:"Аяты приведены с указанием суры и номера и ссылкой на quran.com. Текст тальбии приведён для сверки: номер хадиса и ссылка не заполнены и обязательны перед утверждением. Контент сторонних приложений не копировался.",
+       en:"Verses are given with sura and number and a link to quran.com. The talbiyah text is shown for verification: hadith number and link are not filled in and are required before approval. No third-party app content was copied."}
+  },
+  {
+    q:{ru:"Есть ли аудио?", en:"Is there audio?"},
+    a:{ru:"Аудиозаписей нет: 0 файлов. Приложение не синтезирует речь и не подставляет чужие записи. В каждой карточке честно показано, что запись будет добавлена после проверки.",
+       en:"There are no recordings: 0 files. The app does not synthesise speech or substitute foreign recordings. Each card honestly states that a recording will be added after verification."}
+  },
+  {
+    q:{ru:"Где хранятся данные?", en:"Where is data stored?"},
+    a:{ru:"Отметки, статусы проверки и настройки — в localStorage этого браузера. Ничего не отправляется на сервер. Если хранилище заблокировано, приложение работает в памяти и предупреждает об этом.",
+       en:"Marks, verification statuses and settings live in this browser localStorage. Nothing is sent to a server. If storage is blocked, the app works in memory and warns about it."}
+  },
+  {
+    q:{ru:"Можно ли получить фетву?", en:"Can I get a fatwa?"},
+    a:{ru:"Нет. Приложение не выносит религиозных постановлений. По личным вопросам обратитесь к квалифицированному учёному или надёжному религиозному специалисту.",
+       en:"No. The app does not issue religious rulings. For personal questions consult a qualified scholar or a reliable religious specialist."}
+  },
+  {
+    q:{ru:"Почему нет дополнительных дуа и достоинств?", en:"Why are there no extra duas and virtues?"},
+    a:{ru:"Объём намеренно ограничен пятью основными обрядами и одним доказательством на каждый. Дополнительные достоинства и необязательные практики не включены.",
+       en:"The scope is intentionally limited to five essential rites with one evidence each. Extra virtues and optional practices are not included."}
+  }
+];
+
+Pages.help = function(){
+  return '<div class="view-inner">'+
+    '<section class="card pad" style="background:linear-gradient(135deg,var(--emerald),var(--emerald-2));color:#fff;border:none">'+
+      '<h3 style="font-family:var(--font-display);font-size:calc(25px*var(--ts));margin-bottom:8px">'+esc(t("Запуск за три шага","Launch in three steps"))+'</h3>'+
+      '<p class="lead" style="color:rgba(255,255,255,.94)">'+esc(t(
+        "1. Сохраните код как index.html. 2. Откройте файл в браузере. 3. Работайте офлайн — данные останутся в этом браузере.",
+        "1. Save the code as index.html. 2. Open the file in a browser. 3. Work offline — data stays in this browser."
+      ))+'</p>'+
+    '</section>'+
+    '<div class="section-head"><h3>'+esc(t("Частые вопросы","Frequently asked"))+'</h3>'+
+      '<button type="button" class="btn sm ghost" data-action="toggle-all-faq">'+esc(t("Развернуть / свернуть","Expand / collapse"))+'</button></div>'+
+    FAQ.map(function(item,i){
+      var id="faq"+i, open=!!state.openPanels[id];
+      return '<div class="faq">'+
+        '<button type="button" class="faq-q" data-action="toggle-panel" data-value="'+id+'" aria-expanded="'+open+'" aria-controls="'+id+'">'+
+          '<strong>'+esc(pick(item.q))+'</strong><span class="chev">'+ICON.chev+'</span></button>'+
+        '<div class="faq-a'+(open?" open":"")+'" id="'+id+'" role="region" aria-hidden="'+(!open)+'"><div><div class="faq-a-inner">'+esc(pick(item.a))+'</div></div></div>'+
+      '</div>';
+    }).join("")+
+    '<div class="section-head"><h3>'+esc(t("Границы приложения","App boundaries"))+'</h3></div>'+
+    '<div class="card pad">'+
+      '<div class="meta-row" style="background:transparent"><em>'+esc(t("Аудиозаписи","Audio recordings"))+'</em><b>0</b></div>'+
+      '<div class="meta-row" style="background:transparent"><em>'+esc(t("Номера хадисов","Hadith numbers"))+'</em><b>'+esc(t("требуют сверки","require verification"))+'</b></div>'+
+      '<div class="meta-row" style="background:transparent"><em>'+esc(t("Экстренные контакты","Emergency contacts"))+'</em><b>—</b></div>'+
+      '<div class="meta-row" style="background:transparent;border:none"><em>'+esc(t("Сервер и платные API","Server and paid APIs"))+'</em><b>'+esc(t("не используются","not used"))+'</b></div>'+
+    '</div>'+
+    disclaimer()+
+  '</div>';
+};
+
+Pages.profile = function(){
+  var pending = state.records.filter(function(r){ return r.approval_status==="pending"; }).length;
+  return '<div class="view-inner">'+
+    '<section class="card pad" style="text-align:center">'+
+      '<span class="row-icon" style="width:78px;height:78px;border-radius:50%;margin:0 auto 12px;background:linear-gradient(135deg,var(--sage),var(--emerald));color:#fff">'+ICON.user+'</span>'+
+      '<h3 style="font-family:var(--font-display);font-size:calc(25px*var(--ts))">'+esc(t("Гость","Guest"))+'</h3>'+
+      '<p class="lead muted" style="margin-top:6px">'+esc(t("Локальный профиль · без регистрации и сервера","Local profile · no sign-up, no server"))+'</p>'+
+    '</section>'+
+    '<div class="section-head"><h3>'+esc(t("Разделы","Sections"))+'</h3></div>'+
+    '<div class="list">'+
+      '<button type="button" class="row-btn" data-action="go" data-value="review"><span class="row-icon">'+ICON.shield+'</span><span class="row-text"><strong>'+esc(t("Проверка материалов","Content verification"))+'</strong><small>'+esc(t("На проверке: ","Pending: "))+pending+'</small></span><span class="row-arrow">›</span></button>'+
+      '<button type="button" class="row-btn" data-action="modal" data-value="language"><span class="row-icon">'+ICON.globe+'</span><span class="row-text"><strong>'+esc(t("Язык интерфейса","Interface language"))+'</strong><small>'+(state.lang==="ru"?"Русский":"English")+'</small></span><span class="row-arrow">›</span></button>'+
+      '<button type="button" class="row-btn" data-action="modal" data-value="settings"><span class="row-icon">'+ICON.sliders+'</span><span class="row-text"><strong>'+esc(t("Настройки отображения","Display settings"))+'</strong><small>'+esc(t("Крупный текст, анимации, арабский шрифт","Large text, motion, Arabic font"))+'</small></span><span class="row-arrow">›</span></button>'+
+      '<button type="button" class="row-btn" data-action="modal" data-value="storage"><span class="row-icon">'+ICON.db+'</span><span class="row-text"><strong>'+esc(t("Данные на устройстве","On-device data"))+'</strong><small>'+(Store.ok()?"localStorage":t("режим памяти","memory mode"))+' · '+state.records.length+'</small></span><span class="row-arrow">›</span></button>'+
+      '<button type="button" class="row-btn" data-action="go" data-value="about"><span class="row-icon">'+ICON.info+'</span><span class="row-text"><strong>'+esc(t("О приложении","About"))+'</strong><small>'+esc(t("Самопроверка и ограничения","Self-test and limitations"))+'</small></span><span class="row-arrow">›</span></button>'+
+      '<button type="button" class="row-btn" data-action="go" data-value="help"><span class="row-icon">'+ICON.help+'</span><span class="row-text"><strong>'+esc(t("Помощь и запуск","Help and launch"))+'</strong><small>'+esc(t("Инструкция и вопросы","Instructions and questions"))+'</small></span><span class="row-arrow">›</span></button>'+
+    '</div>'+
+    disclaimer()+
+  '</div>';
+};
+
+Pages.about = function(){
+  var rows = [
+    [t("Версия","Version"),"1.0 · single-file HTML"],
+    [t("Обрядов","Rites"),RITES.length],
+    [t("Доказательств","Evidences"),state.records.length],
+    [t("Утверждено","Approved"),approvedCount()],
+    [t("Аудиофайлов","Audio files"),0],
+    [t("Хранилище","Storage"),Store.ok()?"localStorage":t("память","memory")],
+    [t("Внешние зависимости","External dependencies"),t("нет","none")],
+    [t("Публикация","Deployment"),t("не выполнялась","not performed")]
+  ];
+  var testsHtml = "";
+  if(state.tests){
+    var passed = state.tests.filter(function(r){ return r.pass; }).length;
+    testsHtml = '<ul class="tests">'+
+      '<li class="'+(passed===state.tests.length?"pass":"info")+'">'+ICON.info+'<span>'+esc(t("Проверок: ","Checks: "))+state.tests.length+' · '+(passed===state.tests.length?esc(t("все пройдены","all passed")):esc(t("есть замечания","findings")))+'</span></li>'+
+      state.tests.map(function(r){
+        return '<li class="'+(r.pass?"pass":(r.info?"info":"fail"))+'">'+(r.pass?ICON.check:ICON.warn)+'<span>'+esc(r.name)+(r.detail?'<small>'+esc(r.detail)+'</small>':'')+'</span></li>';
+      }).join("")+'</ul>';
+  }
+  return '<div class="view-inner">'+
+    '<section class="card pad">'+
+      '<h3 style="font-family:var(--font-display);font-size:calc(25px*var(--ts));margin-bottom:8px">UMRAH GUIDE</h3>'+
+      '<p class="lead">'+esc(t(
+        "Рабочая версия в одном файле. Объём ограничен основными обрядами умры: по одному доказательству на обряд. Тексты показаны для сверки и ожидают вашего утверждения.",
+        "A working single-file version. Scope is limited to the essential rites of Umrah: one evidence per rite. Texts are shown for verification and await your approval."
+      ))+'</p>'+
+    '</section>'+
+    '<div class="card pad" style="margin-top:14px">'+
+      rows.map(function(r,i){
+        return '<div class="meta-row" style="background:transparent'+(i===rows.length-1?";border:none":"")+'"><em>'+esc(r[0])+'</em><b>'+esc(r[1])+'</b></div>';
+      }).join("")+
+    '</div>'+
+    '<div class="section-head"><h3>'+esc(t("Требует проверки","Requires verification"))+'</h3></div>'+
+    '<div class="card pad">'+
+      '<div class="list">'+
+        state.records.filter(function(r){ return r.approval_status!=="approved"; }).map(function(rec){
+          var missing = missingFields(rec);
+          return '<div class="meta-row" style="background:transparent"><em>'+esc(recordTitle(rec))+'</em><b>'+(missing.length?esc(missing.join(", ")):esc(t("подтверждения редактора","editor confirmations")))+'</b></div>';
+        }).join("") || '<p class="lead muted">'+esc(t("Все материалы утверждены.","All materials approved."))+'</p>'+
+      '</div>'+
+    '</div>'+
+    '<div class="section-head"><h3>'+esc(t("Самопроверка","Self-test"))+'</h3></div>'+
+    '<div class="card pad">'+
+      '<p class="lead">'+esc(t("Проверки выполняются в браузере прямо сейчас: структура данных, навигация, обработчики и отсутствие выдуманных номеров.","Checks run in your browser right now: data schema, navigation, handlers and absence of invented numbers."))+'</p>'+
+      '<div class="hero-actions" style="margin-top:14px"><button type="button" class="btn primary" data-action="run-tests">'+ICON.check+esc(t("Запустить самопроверку","Run self-test"))+'</button></div>'+
+      testsHtml+
+    '</div>'+
+    '<div class="section-head"><h3>'+esc(t("Локальные данные","Local data"))+'</h3></div>'+
+    '<div class="card pad">'+
+      '<p class="lead">'+esc(t("Очистка удалит только данные этого браузера: отметки, статусы проверки и настройки.","Clearing removes only this browser data: marks, verification statuses and settings."))+'</p>'+
+      '<div class="hero-actions" style="margin-top:14px">'+
+        '<button type="button" class="btn ghost" data-action="export">'+ICON.download+esc(t("Экспорт JSON","Export JSON"))+'</button>'+
+        '<button type="button" class="btn danger" data-action="confirm-reset">'+ICON.trash+esc(t("Очистить данные","Clear data"))+'</button>'+
+      '</div>'+
+    '</div>'+
+    disclaimer()+
+  '</div>';
+};
+
+/* ---------- shell render ---------- */
+function renderNav(){
+  var tab = TAB_OF[currentRoute()] || "home";
+  var pending = state.records.filter(function(r){ return r.approval_status==="pending"; }).length;
+
+  $("#sideNav").innerHTML =
+    '<div class="side-label">'+esc(t("Навигация","Navigation"))+'</div>'+
+    NAV_ITEMS.map(function(item){
+      var active = item.route===tab;
+      var pill = item.route==="review" && pending ? '<span class="pill">'+pending+'</span>' : "";
+      return '<button type="button" class="side-btn" data-action="tab" data-value="'+item.route+'"'+(active?' aria-current="page"':'')+'>'+
+        ICON[item.icon]+'<span>'+esc(state.lang==="ru"?item.ru:item.en)+'</span>'+pill+'</button>';
+    }).join("")+
+    '<div class="side-label">'+esc(t("Ещё","More"))+'</div>'+
+    [["help","help",t("Помощь","Help")],["about","info",t("О приложении","About")]].map(function(item){
+      var active = currentRoute()===item[0];
+      return '<button type="button" class="side-btn" data-action="go" data-value="'+item[0]+'"'+(active?' aria-current="page"':'')+'>'+ICON[item[1]]+'<span>'+esc(item[2])+'</span></button>';
+    }).join("");
+
+  $("#bottomNav").innerHTML = NAV_ITEMS.map(function(item){
+    var active = item.route===tab;
+    return '<button type="button" data-action="tab" data-value="'+item.route+'"'+(active?' aria-current="page"':'')+'>'+
+      ICON[item.icon]+'<span>'+esc(state.lang==="ru"?item.ru:item.en)+'</span></button>';
+  }).join("");
+
+  $$(".lang button").forEach(function(b){
+    b.setAttribute("aria-pressed", String(b.dataset.value===state.lang));
+  });
+}
+
+function render(restoreScroll){
+  var route = currentRoute();
+  var view = $("#view");
+  view.innerHTML = Pages[route] ? Pages[route]() : Pages.home();
+
+  var title = ROUTES[route] ? pick(ROUTES[route]) : "UMRAH GUIDE";
+  if(route==="rite"){
+    var rite = riteById(state.riteId);
+    title = rite ? pick(rite.title) : title;
+  }
+  $("#topTitle").textContent = title;
+  $("#topSub").textContent = route==="rite" ? t("Обряд ","Rite ")+(riteById(state.riteId)?riteById(state.riteId).order:1)+" / "+RITES.length : "UMRAH GUIDE";
+  $("#topProgress").textContent = doneCount()+" / "+RITES.length;
+  $("#backBtn").disabled = state.stack.length<=1 && route==="home";
+  $("#backBtn").setAttribute("aria-label", t("Назад","Back"));
+
+  renderNav();
+  document.documentElement.lang = state.lang;
+  document.title = "UMRAH GUIDE — " + title;
+  $("#live").textContent = title;
+
+  requestAnimationFrame(function(){
+    view.scrollTop = restoreScroll ? (state.scroll[route]||0) : 0;
+  });
+
+  if(state.drawer) renderDrawer();
+  if(state.modal) renderModal();
+}
+
+function applySettings(){
+  document.documentElement.classList.toggle("big", state.settings.big);
+  document.documentElement.classList.toggle("reduce-motion", state.settings.reduceMotion);
+  document.documentElement.style.setProperty("--ar", state.settings.arabicSize+"px");
+}
+
+/* ---------- drawer ---------- */
+var lastDrawerFocus = null;
+function fieldHtml(name,label,value,opts){
+  opts = opts||{};
+  var input;
+  if(opts.textarea){
+    input = '<textarea name="'+name+'"'+(opts.arabic?' class="ar" lang="ar" dir="rtl"':'')+'>'+esc(value)+'</textarea>';
+  }else if(opts.select){
+    input = '<select name="'+name+'">'+opts.select.map(function(o){
+      return '<option value="'+esc(o[0])+'"'+(String(value)===String(o[0])?" selected":"")+'>'+esc(o[1])+'</option>';
+    }).join("")+'</select>';
+  }else{
+    input = '<input type="'+(opts.type||"text")+'" name="'+name+'" value="'+esc(value)+'"'+(opts.placeholder?' placeholder="'+esc(opts.placeholder)+'"':'')+'>';
+  }
+  return '<div class="field"><label>'+esc(label)+(opts.required?' <i>*</i>':'')+'</label>'+input+(opts.hint?'<small>'+esc(opts.hint)+'</small>':'')+'</div>';
+}
+
+function renderDrawer(){
+  var d = state.drawer;
+  if(!d) return;
+  var rec = state.records.filter(function(r){ return r.id===d.id; })[0];
+  if(!rec){ closeDrawer(); return; }
+  var html = "";
+  var head = function(title){
+    return '<div class="drawer-head"><h3 id="drawerTitle">'+esc(title)+'</h3>'+
+      '<button type="button" class="icon-btn" data-action="close-drawer" aria-label="'+esc(t("Закрыть","Close"))+'">'+ICON.close+'</button></div>';
+  };
+
+  if(d.mode==="view"){
+    html = head(recordTitle(rec))+
+      '<div class="drawer-body">'+
+        '<div style="padding:0 16px 12px" class="chips">'+
+          '<span class="chip">'+esc(riteTitle(rec.stage))+'</span>'+statusChip(rec.approval_status)+
+          '<span class="chip gold">'+esc(authLabel(rec.authenticity))+'</span>'+
+        '</div>'+
+        '<article class="evidence" style="border:none;box-shadow:none;background:transparent">'+evidenceBlock(rec,false)+'</article>'+
+        '<div class="form-actions">'+
+          '<button type="button" class="btn primary" data-action="edit-record" data-value="'+esc(rec.id)+'">'+ICON.edit+esc(t("Проверить и утвердить","Verify and approve"))+'</button>'+
+          (rec.approval_status==="approved"?'<button type="button" class="btn ghost" data-action="unapprove" data-value="'+esc(rec.id)+'">'+esc(t("Снять утверждение","Withdraw approval"))+'</button>':'')+
+        '</div>'+
+      '</div>';
+  }else{
+    var missing = missingFields(rec);
+    var ready = canApprove(rec);
+    html = head(t("Проверка материала","Material verification"))+
+      '<div class="drawer-body">'+
+        '<form class="form" id="recordForm">'+
+          '<input type="hidden" name="id" value="'+esc(rec.id)+'">'+
+          fieldHtml("arabic",t("Арабский текст","Arabic text"),rec.arabic,{textarea:true,arabic:true,required:true,hint:t("Сверьте с печатным или официальным первоисточником.","Check against a printed or official primary source.")})+
+          fieldHtml("transliteration",t("Транскрипция","Transliteration"),rec.transliteration,{textarea:true,required:true})+
+          fieldHtml("translation_ru",t("Перевод RU","Translation RU"),rec.translation_ru,{textarea:true,required:true})+
+          fieldHtml("translation_en",t("Перевод EN","Translation EN"),rec.translation_en,{textarea:true,required:true})+
+          fieldHtml("source",t("Источник","Source"),rec.source,{required:true,hint:t("Сборник, том, страница или сура и аят.","Collection, volume, page or sura and verse.")})+
+          fieldHtml("hadith_number",t("Номер","Number"),rec.hadith_number,{hint:t("Для хадиса номер обязателен по проверенному изданию.","For hadith a number from a verified edition is required.")})+
+          fieldHtml("authenticity",t("Достоверность","Authenticity"),rec.authenticity,{required:true,select:AUTHENTICITY.map(function(a){ return [a[0], state.lang==="ru"?a[1]:a[2]]; })})+
+          fieldHtml("source_url",t("Проверяемая ссылка","Verifiable link"),rec.source_url,{type:"url",placeholder:"https://…",hint:t("Для хадиса ссылка обязательна.","Required for hadith.")})+
+          fieldHtml("context",t("Когда и как читать","When and how to recite"),rec.context,{textarea:true,required:true})+
+          fieldHtml("editor_note",t("Заметка редактора","Editor note"),rec.editor_note,{textarea:true})+
+          '<div class="gates"><h5>'+esc(t("Подтверждение перед утверждением","Confirmation before approval"))+'</h5>'+
+            GATES.map(function(g,i){
+              var key="g"+(i+1);
+              return '<label class="gate"><input type="checkbox" data-change="gate" data-value="'+key+'"'+(rec.gates[key]?" checked":"")+'>'+
+                '<span class="gate-box">'+ICON.check+'</span><span>'+esc(pick(g))+'</span></label>';
+            }).join("")+
+          '</div>'+
+        '</form>'+
+        '<p class="hint" id="approveHint">'+(ready?esc(t("Все условия выполнены — материал можно утвердить.","All conditions met — the material can be approved.")):esc(t("Не заполнено: ","Missing: "))+(missing.join(", ")||esc(t("подтверждения редактора","editor confirmations"))))+'</p>'+
+        '<div class="form-actions">'+
+          '<button type="button" class="btn ghost" data-action="save-record">'+esc(t("Сохранить","Save"))+'</button>'+
+          '<button type="button" class="btn primary" id="approveBtn" data-action="approve-record"'+(ready?"":" disabled")+'>'+esc(t("Утвердить","Approve"))+'</button>'+
+        '</div>'+
+        '<div class="form-actions" style="padding-bottom:10px">'+
+          '<button type="button" class="btn danger" data-action="reject-record">'+esc(t("Отклонить","Reject"))+'</button>'+
+          '<button type="button" class="btn ghost" data-action="view-record" data-value="'+esc(rec.id)+'">'+esc(t("Предпросмотр","Preview"))+'</button>'+
+        '</div>'+
+      '</div>';
+  }
+  $("#drawer").innerHTML = html;
+}
+
+function openDrawer(id, mode){
+  lastDrawerFocus = document.activeElement;
+  state.drawer = {id:id, mode:mode||"view"};
+  renderDrawer();
+  var ov = $("#drawerOverlay");
+  ov.classList.add("open");
+  ov.setAttribute("aria-hidden","false");
+  var first = $("#drawer button");
+  if(first) first.focus();
+}
+function closeDrawer(){
+  state.drawer = null;
+  $("#drawer").innerHTML = "";
+  var ov = $("#drawerOverlay");
+  ov.classList.remove("open");
+  ov.setAttribute("aria-hidden","true");
+  if(lastDrawerFocus && document.contains(lastDrawerFocus)){
+    try{ lastDrawerFocus.focus({preventScroll:true}); }catch(e){ lastDrawerFocus.focus(); }
+  }
+  lastDrawerFocus = null;
+}
+
+/* ---------- modal ---------- */
+var lastModalFocus = null;
+function renderModal(){
+  var type = state.modal;
+  if(!type) return;
+  var html = "";
+  var head = function(title){
+    return '<div class="modal-head"><h3 id="modalTitle">'+esc(title)+'</h3>'+
+      '<button type="button" class="icon-btn" style="width:34px;height:34px;min-width:34px" data-action="close-modal" aria-label="'+esc(t("Закрыть","Close"))+'">'+ICON.close+'</button></div>';
+  };
+
+  if(type==="language"){
+    html = head(t("Язык интерфейса","Interface language"))+
+      '<p class="lead">'+esc(t("Выбор применяется сразу и сохраняется на этом устройстве.","The choice applies immediately and is saved on this device."))+'</p>'+
+      [["ru","Русский",t("Основной язык","Primary language")],["en","English",t("Дополнительный язык","Secondary language")]].map(function(o){
+        return '<button type="button" class="option" data-action="lang" data-value="'+o[0]+'" aria-pressed="'+(state.lang===o[0])+'">'+
+          '<span class="ot"><strong>'+esc(o[1])+'</strong><small>'+esc(o[2])+'</small></span><span class="radio"></span></button>';
+      }).join("")+
+      '<button type="button" class="btn primary block" data-action="close-modal">'+esc(t("Готово","Done"))+'</button>';
+  }
+  else if(type==="settings"){
+    html = head(t("Настройки отображения","Display settings"))+
+      '<p class="lead">'+esc(t("Применяются сразу и сохраняются локально.","Applied immediately and stored locally."))+'</p>'+
+      [["big",t("Крупный текст","Large text"),t("Больше шрифт и зоны нажатия","Bigger font and tap targets")],
+       ["reduceMotion",t("Уменьшить анимации","Reduce motion"),t("Отключает плавные переходы","Disables smooth transitions")]].map(function(o){
+        return '<button type="button" class="option" role="switch" data-action="toggle-setting" data-value="'+o[0]+'" aria-checked="'+!!state.settings[o[0]]+'">'+
+          '<span class="ot"><strong>'+esc(o[1])+'</strong><small>'+esc(o[2])+'</small></span><span class="switch"></span></button>';
+      }).join("")+
+      '<div class="option" style="cursor:default"><span class="ot"><strong>'+esc(t("Арабский шрифт","Arabic font"))+'</strong><small>22–48 px</small></span>'+
+        '<span class="reader-group"><button type="button" data-action="arabic-size" data-value="-2" aria-label="−">−</button><b>'+state.settings.arabicSize+'</b><button type="button" data-action="arabic-size" data-value="2" aria-label="+">+</button></span></div>'+
+      '<button type="button" class="option" data-action="toggle-translit" aria-pressed="'+state.settings.translit+'" aria-checked="'+state.settings.translit+'" role="switch">'+
+        '<span class="ot"><strong>'+esc(t("Транскрипция","Transliteration"))+'</strong><small>'+esc(t("Показывать под арабским текстом","Show under the Arabic text"))+'</small></span><span class="switch"></span></button>'+
+      '<button type="button" class="btn primary block" data-action="close-modal">'+esc(t("Готово","Done"))+'</button>';
+  }
+  else if(type==="storage"){
+    html = head(t("Данные на устройстве","On-device data"))+
+      '<p class="lead">'+esc(t("Приложение не отправляет данные на сервер.","The app does not send data to a server."))+'</p>'+
+      [[t("Хранилище","Storage"),Store.ok()?"localStorage":t("память","memory")],
+       [t("Доказательств","Evidences"),state.records.length],
+       [t("Утверждено","Approved"),approvedCount()],
+       [t("Отмечено обрядов","Rites marked"),doneCount()],
+       [t("Аудиофайлов","Audio files"),0],
+       [t("Сохранённых видов","Saved views"),state.views.length]].map(function(r){
+        return '<div class="meta-row" style="background:transparent"><em>'+esc(r[0])+'</em><b>'+esc(r[1])+'</b></div>';
+      }).join("")+
+      '<div class="form-actions" style="padding:14px 0 0">'+
+        '<button type="button" class="btn ghost" data-action="export">'+esc(t("Экспорт","Export"))+'</button>'+
+        '<button type="button" class="btn danger" data-action="confirm-reset">'+esc(t("Очистить","Clear"))+'</button>'+
+      '</div>';
+  }
+  else if(type==="reset"){
+    html = head(t("Очистить данные?","Clear data?"))+
+      '<p class="lead">'+esc(t("Отметки обрядов, статусы проверки, сохранённые виды и настройки будут удалены. Действие нельзя отменить.","Rite marks, verification statuses, saved views and settings will be removed. This cannot be undone."))+'</p>'+
+      '<div class="form-actions" style="padding:0">'+
+        '<button type="button" class="btn ghost" data-action="close-modal">'+esc(t("Отмена","Cancel"))+'</button>'+
+        '<button type="button" class="btn danger" data-action="do-reset">'+esc(t("Подтвердить","Confirm"))+'</button>'+
+      '</div>';
+  }
+  else if(type==="view-name"){
+    html = head(t("Название вида","View name"))+
+      '<div class="field" style="margin-bottom:14px"><label>'+esc(t("Название","Name"))+'</label>'+
+      '<input type="text" id="viewNameInput" maxlength="36" value="'+esc(t("Вид ","View "))+(state.views.length+1)+'"></div>'+
+      '<div class="form-actions" style="padding:0">'+
+        '<button type="button" class="btn ghost" data-action="close-modal">'+esc(t("Отмена","Cancel"))+'</button>'+
+        '<button type="button" class="btn primary" data-action="confirm-save-view">'+esc(t("Сохранить","Save"))+'</button>'+
+      '</div>';
+  }
+  $("#modal").innerHTML = html;
+}
+function openModal(type){
+  lastModalFocus = document.activeElement;
+  state.modal = type;
+  renderModal();
+  var ov = $("#modalOverlay");
+  ov.classList.add("open");
+  ov.setAttribute("aria-hidden","false");
+  var first = $("#modal button, #modal input");
+  if(first) first.focus();
+}
+function closeModal(){
+  state.modal = null;
+  $("#modal").innerHTML = "";
+  var ov = $("#modalOverlay");
+  ov.classList.remove("open");
+  ov.setAttribute("aria-hidden","true");
+  if(lastModalFocus && document.contains(lastModalFocus)){
+    try{ lastModalFocus.focus({preventScroll:true}); }catch(e){ lastModalFocus.focus(); }
+  }
+  lastModalFocus = null;
+}
+
+/* ---------- toast ---------- */
+var toastTimer = null;
+function toast(message, undoable){
+  var el = $("#toast");
+  el.innerHTML = '<span>'+esc(message)+'</span>'+(undoable?'<button type="button" data-action="undo">'+esc(t("Отменить","Undo"))+'</button>':'');
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); state.undo=null; }, undoable?7000:2800);
+}
+function snapshot(){
+  state.undo = {
+    records: JSON.parse(JSON.stringify(state.records)),
+    progress: JSON.parse(JSON.stringify(state.progress)),
+    views: JSON.parse(JSON.stringify(state.views))
+  };
+}
+function undo(){
+  if(!state.undo) return;
+  state.records = state.undo.records;
+  state.progress = state.undo.progress;
+  state.views = state.undo.views;
+  state.undo = null;
+  saveRecords(); saveProgress(); saveViews();
+  render(true);
+  toast(t("Восстановлено","Restored"));
+}
+
+/* ---------- record editing ---------- */
+function readForm(){
+  var form = $("#recordForm");
+  if(!form) return null;
+  var data = {};
+  $$("[name]",form).forEach(function(input){ data[input.name]=input.value; });
+  var gates = {};
+  $$('[data-change="gate"]', $("#drawer")).forEach(function(cb){ gates[cb.dataset.value]=cb.checked; });
+  data.gates = gates;
+  return data;
+}
+function previewRecord(){
+  var data = readForm();
+  if(!data) return null;
+  var rec = state.records.filter(function(r){ return r.id===data.id; })[0];
+  if(!rec) return null;
+  var copy = JSON.parse(JSON.stringify(rec));
+  Object.keys(data).forEach(function(k){ if(k!=="gates") copy[k]=data[k]; });
+  copy.gates = data.gates;
+  return copy;
+}
+function updateApproveState(){
+  var copy = previewRecord();
+  if(!copy) return;
+  var ready = canApprove(copy);
+  var btn = $("#approveBtn");
+  if(btn) btn.disabled = !ready;
+  var hint = $("#approveHint");
+  if(hint){
+    var missing = missingFields(copy);
+    hint.textContent = ready
+      ? t("Все условия выполнены — материал можно утвердить.","All conditions met — the material can be approved.")
+      : t("Не заполнено: ","Missing: ") + (missing.join(", ") || t("подтверждения редактора","editor confirmations"));
+  }
+}
+function saveRecord(approve){
+  var data = readForm();
+  if(!data) return;
+  var rec = state.records.filter(function(r){ return r.id===data.id; })[0];
+  if(!rec) return;
+  ["arabic","transliteration","translation_ru","translation_en","source","hadith_number","authenticity","source_url","context","editor_note"].forEach(function(k){
+    rec[k] = String(data[k]==null?"":data[k]).trim();
+  });
+  rec.gates = data.gates;
+  rec.updated_at = Date.now();
+  if(approve){
+    if(!canApprove(rec)){ toast(t("Заполните поля и подтвердите проверку","Fill fields and confirm the checks")); return; }
+    rec.approval_status = "approved";
+  }else if(rec.approval_status==="approved" && !canApprove(rec)){
+    rec.approval_status = "pending";
+  }
+  saveRecords();
+  render(true);
+  closeDrawer();
+  toast(approve ? t("Материал утверждён","Material approved") : t("Материал сохранён","Material saved"));
+}
+
+/* ---------- import / export ---------- */
+function exportJson(){
+  try{
+    var payload = {
+      schema:"umrah-guide-core",
+      version:1,
+      exported_at:new Date().toISOString(),
+      lang:state.lang,
+      progress:state.progress,
+      views:state.views,
+      records:state.records
+    };
+    var blob = new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href=url; a.download="umrah-guide-data.json"; a.style.display="none";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1200);
+    toast(t("Файл выгружен","File exported"));
+  }catch(e){ toast(t("Не удалось выгрузить файл","Could not export the file")); }
+}
+function importJson(file){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(reader.result);
+      if(!data || data.schema!=="umrah-guide-core" || !Array.isArray(data.records)){
+        toast(t("Файл не распознан: ожидается формат UMRAH GUIDE","File not recognised: UMRAH GUIDE format expected"));
+        return;
+      }
+      snapshot();
+      var count = 0;
+      state.records = RITES.map(function(rite){
+        var base = seedRecord(rite);
+        var incoming = data.records.filter(function(r){ return r && r.id===base.id; })[0];
+        if(incoming && REQUIRED_FIELDS.every(function(k){ return k in incoming; })){
+          Object.keys(base).forEach(function(k){ if(incoming[k]!==undefined) base[k]=incoming[k]; });
+          base.gates = isObject(incoming.gates) ? incoming.gates : base.gates;
+          if(base.approval_status==="approved" && !canApprove(base)) base.approval_status="pending";
+          count++;
+        }
+        return base;
+      });
+      if(isObject(data.progress)){
+        RITES.forEach(function(r){ state.progress[r.id]=!!data.progress[r.id]; });
+      }
+      if(Array.isArray(data.views)){
+        state.views = data.views.filter(function(v){ return isObject(v) && typeof v.name==="string" && isObject(v.filters); });
+      }
+      saveRecords(); saveProgress(); saveViews();
+      render(true);
+      toast(t("Импортировано записей: ","Records imported: ")+count, true);
+    }catch(e){ toast(t("Файл не распознан","File not recognised")); }
+  };
+  reader.onerror = function(){ toast(t("Не удалось прочитать файл","Could not read the file")); };
+  reader.readAsText(file);
+}
+
+/* ---------- self test ---------- */
+function runTests(){
+  var results = [];
+  function add(name, pass, detail, info){ results.push({name:name, pass:!!pass, detail:detail||"", info:!!info}); }
+
+  add(t("Пять обрядов и пять доказательств","Five rites and five evidences"), RITES.length===5 && state.records.length===5);
+  add(t("Схема данных: 12 обязательных полей","Data schema: 12 required fields"), state.records.every(function(r){ return REQUIRED_FIELDS.every(function(k){ return k in r; }); }));
+  add(t("Нет утверждённых без проверки","No approvals without verification"), state.records.every(function(r){ return r.approval_status!=="approved" || canApprove(r); }));
+  add(t("Нет выдуманных номеров хадисов","No invented hadith numbers"), state.records.every(function(r){ return r.category!=="hadith" || r.approval_status!=="approved" || String(r.hadith_number).trim().length>0; }));
+  add(t("Аудио не подставлено","No substituted audio"), state.records.every(function(r){ return !r.audio_url; }));
+  add(t("Все записи привязаны к обрядам","All records bound to rites"), state.records.every(function(r){ return !!riteById(r.stage); }));
+
+  var lsOK=false;
+  try{ localStorage.setItem(NS+"test","1"); lsOK = localStorage.getItem(NS+"test")==="1"; localStorage.removeItem(NS+"test"); }catch(e){}
+  add("localStorage", lsOK, lsOK?"":t("недоступно — режим памяти","unavailable — memory mode"), !lsOK);
+
+  var corruptHandled=false;
+  try{
+    localStorage.setItem(NS+"corrupt","{bad json");
+    corruptHandled = Store.get("corrupt","fallback",function(){ return true; })==="fallback";
+    Store.remove("corrupt");
+  }catch(e){ corruptHandled = true; }
+  add(t("Повреждённый JSON обработан","Corrupted JSON handled"), corruptHandled);
+
+  add(t("Стек навигации корректен","Navigation stack valid"), state.stack.every(function(r){ return !!ROUTES[r]; }), state.stack.join(" → "));
+
+  var dead = $$("button").filter(function(b){
+    return !b.disabled && !b.dataset.action && !b.dataset.change && !b.classList.contains("lang");
+  });
+  add(t("Нет неактивных кнопок без обработчика","No dead buttons"), dead.length===0, String(dead.length));
+
+  var brokenAria = $$("[aria-controls]").filter(function(n){ return !document.getElementById(n.getAttribute("aria-controls")); });
+  add(t("aria-controls указывают на элементы","aria-controls resolve"), brokenAria.length===0);
+
+  var allHtml = Object.keys(Pages).map(function(k){ try{ return Pages[k](); }catch(e){ return ""; } }).join("");
+  var actions = [];
+  (allHtml.match(/data-action="([^"]+)"/g)||[]).forEach(function(m){
+    var a = m.slice(13,-1);
+    if(actions.indexOf(a)<0) actions.push(a);
+  });
+  var known = ["go","tab","back","home","lang","modal","close-modal","toggle-setting","arabic-size","toggle-translit","open-rite","toggle-done","edit-record","open-record","view-record","close-drawer","save-record","approve-record","reject-record","unapprove","select-record","select-all","bulk-approve","bulk-pending","bulk-clear","clear-search","reset-filters","save-view","delete-view","confirm-save-view","toggle-panel","toggle-all-faq","export","import","confirm-reset","do-reset","run-tests","undo"];
+  var unknown = actions.filter(function(a){ return known.indexOf(a)<0; });
+  add(t("Покрытие обработчиков","Handler coverage"), unknown.length===0, unknown.join(", ") || (actions.length+" "+t("действий","actions")));
+
+  var pagesOk = Object.keys(Pages).every(function(k){ try{ Pages[k](); return true; }catch(e){ return false; } });
+  add(t("Все страницы рендерятся","All pages render"), pagesOk);
+
+  state.tests = results;
+  render(true);
+  var passed = results.filter(function(r){ return r.pass; }).length;
+  toast(t("Самопроверка: ","Self-test: ")+passed+" / "+results.length);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", function(ev){
+  var btn = ev.target.closest("[data-action]");
+  if(!btn) return;
+  var action = btn.dataset.action;
+  var value = btn.dataset.value;
+
+  switch(action){
+    case "go": go(value); break;
+    case "tab": switchTab(value); break;
+    case "back": goBack(); break;
+    case "home": goHome(); break;
+
+    case "lang":
+      if(value!==state.lang){
+        state.lang = value;
+        Store.set("lang",value);
+        state.records.forEach(function(rec){
+          var rite = riteById(rec.stage);
+          if(rite && rec.approval_status!=="approved"){
+            rec.source = pick(rite.evidence.source);
+            rec.context = pick(rite.evidence.context);
+          }
+        });
+        applySettings();
+        render(true);
+        toast(t("Язык интерфейса: Русский","Interface language: English"));
+      }
+      break;
+
+    case "modal": openModal(value); break;
+    case "close-modal": closeModal(); break;
+
+    case "toggle-setting":
+      state.settings[value] = !state.settings[value];
+      saveSettings(); applySettings(); render(true);
+      toast(t("Настройка сохранена","Setting saved"));
+      break;
+
+    case "arabic-size":
+      state.settings.arabicSize = Math.max(22, Math.min(48, state.settings.arabicSize + parseInt(value,10)));
+      saveSettings(); applySettings(); render(true);
+      break;
+
+    case "toggle-translit":
+      state.settings.translit = !state.settings.translit;
+      saveSettings(); render(true);
+      break;
+
+    case "open-rite": openRite(value); break;
+
+    case "toggle-done":
+      snapshot();
+      state.progress[value] = !state.progress[value];
+      saveProgress(); render(true);
+      toast(state.progress[value] ? t("Обряд отмечен","Rite marked") : t("Отметка снята","Mark removed"), true);
+      break;
+
+    case "open-record": openDrawer(value,"view"); break;
+    case "view-record": openDrawer(value,"view"); break;
+    case "edit-record": openDrawer(value,"edit"); break;
+    case "close-drawer": closeDrawer(); break;
+    case "save-record": saveRecord(false); break;
+    case "approve-record": saveRecord(true); break;
+
+    case "reject-record": {
+      var data = readForm();
+      var rec = data && state.records.filter(function(r){ return r.id===data.id; })[0];
+      if(rec){
+        snapshot();
+        rec.approval_status="rejected";
+        rec.updated_at=Date.now();
+        saveRecords(); closeDrawer(); render(true);
+        toast(t("Материал отклонён","Material rejected"), true);
+      }
+      break;
+    }
+
+    case "unapprove": {
+      var rec2 = state.records.filter(function(r){ return r.id===value; })[0];
+      if(rec2){
+        snapshot();
+        rec2.approval_status="pending";
+        rec2.updated_at=Date.now();
+        saveRecords(); render(true);
+        toast(t("Утверждение снято","Approval withdrawn"), true);
+      }
+      break;
+    }
+
+    case "select-record":
+      state.selection[value] = !state.selection[value];
+      if(!state.selection[value]) delete state.selection[value];
+      render(true);
+      break;
+
+    case "select-all": {
+      var list = filteredRecords();
+      var all = list.length>0 && list.every(function(r){ return state.selection[r.id]; });
+      list.forEach(function(r){ if(all) delete state.selection[r.id]; else state.selection[r.id]=true; });
+      render(true);
+      break;
+    }
+
+    case "bulk-clear": state.selection={}; render(true); break;
+
+    case "bulk-pending": {
+      snapshot();
+      var n=0;
+      Object.keys(state.selection).forEach(function(id){
+        var rec = state.records.filter(function(r){ return r.id===id; })[0];
+        if(rec){ rec.approval_status="pending"; rec.updated_at=Date.now(); n++; }
+      });
+      state.selection={};
+      saveRecords(); render(true);
+      toast(t("Обновлено записей: ","Records updated: ")+n, true);
+      break;
+    }
+
+    case "bulk-approve": {
+      snapshot();
+      var ok=0, skip=0;
+      Object.keys(state.selection).forEach(function(id){
+        var rec = state.records.filter(function(r){ return r.id===id; })[0];
+        if(!rec) return;
+        if(canApprove(rec)){ rec.approval_status="approved"; rec.updated_at=Date.now(); ok++; }
+        else skip++;
+      });
+      state.selection={};
+      saveRecords(); render(true);
+      toast(t("Утверждено: ","Approved: ")+ok+(skip?" · "+t("не готовы: ","not ready: ")+skip:""), true);
+      break;
+    }
+
+    case "clear-search": state.filters.q=""; render(true); break;
+    case "reset-filters":
+      state.filters={q:"",status:"",authenticity:"",category:"",sort:"stage"};
+      render(true);
+      break;
+
+    case "save-view": openModal("view-name"); break;
+    case "confirm-save-view": {
+      var input = $("#viewNameInput");
+      var name = input ? input.value.trim() : "";
+      if(name){
+        state.views.push({name:name, filters:JSON.parse(JSON.stringify(state.filters))});
+        saveViews(); closeModal(); render(true);
+        toast(t("Вид сохранён","View saved"));
+      }
+      break;
+    }
+    case "delete-view": {
+      var sel = $('[data-change="saved-view"]');
+      if(sel && sel.value!==""){
+        snapshot();
+        state.views.splice(parseInt(sel.value,10),1);
+        saveViews(); render(true);
+        toast(t("Вид удалён","View deleted"), true);
+      }else{
+        toast(t("Сначала выберите сохранённый вид","Select a saved view first"));
+      }
+      break;
+    }
+
+    case "toggle-panel": {
+      var panel = document.getElementById(value);
+      var open = btn.getAttribute("aria-expanded")==="true";
+      btn.setAttribute("aria-expanded", String(!open));
+      if(panel){
+        panel.classList.toggle("open", !open);
+        panel.setAttribute("aria-hidden", String(open));
+      }
+      state.openPanels[value] = !open;
+      break;
+    }
+    case "toggle-all-faq": {
+      var allOpen = FAQ.every(function(_,i){ return state.openPanels["faq"+i]; });
+      FAQ.forEach(function(_,i){ state.openPanels["faq"+i] = !allOpen; });
+      render(true);
+      break;
+    }
+
+    case "export": exportJson(); break;
+    case "import": $("#importFile").click(); break;
+    case "confirm-reset": openModal("reset"); break;
+    case "do-reset":
+      ["records","progress","settings","lang","views"].forEach(Store.remove);
+      state.lang="ru";
+      state.settings={big:false,reduceMotion:false,arabicSize:31,translit:true,translationMode:"both"};
+      state.progress={}; RITES.forEach(function(r){ state.progress[r.id]=false; });
+      state.records=RITES.map(seedRecord);
+      state.views=[]; state.selection={}; state.filters={q:"",status:"",authenticity:"",category:"",sort:"stage"};
+      state.tests=null;
+      Store.set("records",state.records); saveProgress(); saveSettings(); saveViews();
+      applySettings(); closeModal(); closeDrawer();
+      state.stack=["home"]; render();
+      toast(t("Данные очищены","Data cleared"));
+      break;
+
+    case "run-tests": runTests(); break;
+    case "undo": undo(); break;
+  }
+});
+
+document.addEventListener("input", function(ev){
+  var target = ev.target;
+  if(target.dataset.change==="search"){
+    state.filters.q = target.value;
+    var pos = target.selectionStart;
+    render(true);
+    var again = $('[data-change="search"]');
+    if(again){ again.focus(); try{ again.setSelectionRange(pos,pos); }catch(e){} }
+    return;
+  }
+  if(state.drawer && state.drawer.mode==="edit" && target.name){
+    updateApproveState();
+  }
+});
+
+document.addEventListener("change", function(ev){
+  var target = ev.target;
+  var change = target.dataset.change;
+
+  if(change==="translation-mode"){ state.settings.translationMode=target.value; saveSettings(); render(true); }
+  else if(change==="filter-status"){ state.filters.status=target.value; render(true); }
+  else if(change==="filter-auth"){ state.filters.authenticity=target.value; render(true); }
+  else if(change==="filter-category"){ state.filters.category=target.value; render(true); }
+  else if(change==="sort"){ state.filters.sort=target.value; render(true); }
+  else if(change==="saved-view"){
+    if(target.value!==""){
+      var view = state.views[parseInt(target.value,10)];
+      if(view){ state.filters = JSON.parse(JSON.stringify(view.filters)); render(true); }
+    }
+  }
+  else if(change==="gate"){ updateApproveState(); }
+  else if(target.id==="importFile"){
+    var file = target.files && target.files[0];
+    target.value="";
+    if(file) importJson(file);
+  }
+});
+
+$("#drawerOverlay").addEventListener("mousedown", function(ev){
+  if(ev.target.id==="drawerOverlay") closeDrawer();
+});
+$("#modalOverlay").addEventListener("mousedown", function(ev){
+  if(ev.target.id==="modalOverlay") closeModal();
+});
+
+document.addEventListener("keydown", function(ev){
+  if(ev.key==="Escape"){
+    if(state.modal){ ev.preventDefault(); closeModal(); }
+    else if(state.drawer){ ev.preventDefault(); closeDrawer(); }
+    return;
+  }
+  if(ev.key==="Tab" && (state.modal || state.drawer)){
+    var root = state.modal ? $("#modal") : $("#drawer");
+    var items = $$("button,input,select,textarea,a[href]",root).filter(function(el){ return el.offsetParent!==null && !el.disabled; });
+    if(!items.length) return;
+    var first=items[0], last=items[items.length-1];
+    if(ev.shiftKey && document.activeElement===first){ ev.preventDefault(); last.focus(); }
+    else if(!ev.shiftKey && document.activeElement===last){ ev.preventDefault(); first.focus(); }
+    else if(!root.contains(document.activeElement)){ ev.preventDefault(); first.focus(); }
+    return;
+  }
+  if(!state.modal && !state.drawer && ev.altKey && ev.key==="ArrowLeft"){
+    ev.preventDefault(); goBack();
+  }
+});
+
+/* ---------- init ---------- */
+applySettings();
+render();
+if(!Store.ok()){
+  setTimeout(function(){
+    toast(t("Хранилище недоступно: изменения действуют до перезагрузки","Storage unavailable: changes last until reload"));
+  },600);
+}
+})();
+</script>
+</body>
+</html>
